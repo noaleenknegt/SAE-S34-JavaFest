@@ -188,13 +188,6 @@ function formatDay(iso) {
         </aside>
       </div>
     </main>
-
-    <!-- Footer -->
-    <footer class="site-footer ct-footer">
-      <RouterLink class="footer-brand" to="/">{{ t('footer.brand') }}<span>✳</span></RouterLink>
-      <p>{{ t('footer.text') }}</p>
-      <span>{{ t('footer.copyright', { year: 2027 }) }}</span>
-    </footer>
   </div>
 </template>
 

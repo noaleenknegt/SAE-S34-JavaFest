@@ -288,13 +288,6 @@ function formatDay(iso) {
       <RouterLink to="/merch" class="button button-dark">{{ t('tickets.bannerCta') }} <span>↗</span></RouterLink>
       <span class="banner-spark">✳</span>
     </section>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-      <RouterLink class="footer-brand" to="/">{{ t('footer.brand') }}<span>✳</span></RouterLink>
-      <p>{{ t('footer.text') }}</p>
-      <span>{{ t('footer.copyright', { year: festival.edition }) }}</span>
-    </footer>
   </main>
 </template>
 

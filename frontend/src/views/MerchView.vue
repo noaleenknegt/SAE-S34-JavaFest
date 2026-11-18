@@ -165,12 +165,6 @@ const { t, locale } = useI18n()
       <span class="mc-banner-spark" aria-hidden="true">✳</span>
     </section>
 
-    <!-- Pied de page -->
-    <footer class="site-footer">
-      <RouterLink class="footer-brand" to="/">{{ t('footer.brand') }}<span>✳</span></RouterLink>
-      <p>{{ t('footer.text') }}</p>
-      <span>{{ t('footer.copyright', { year: festival.edition }) }}</span>
-    </footer>
   </main>
 </template>
 

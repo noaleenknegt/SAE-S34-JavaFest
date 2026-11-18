@@ -90,14 +90,10 @@ const dateFestival = computed(() => {
       <RouterLink to="/billets" class="button button-dark">{{ t('home.bannerCta') }} <span>↗</span></RouterLink>
       <span class="banner-spark">✳</span>
     </section>
-
-    <footer class="site-footer">
-      <RouterLink class="footer-brand" to="/">{{ t('footer.brand') }}<span>✳</span></RouterLink>
-      <p>{{ t('footer.text') }}</p>
-      <span>{{ t('footer.copyright', { year: festival.edition }) }}</span>
-    </footer>
   </main>
 </template>
+
+
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
@@ -222,4 +218,5 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .hero-bottom span:first-child { display: none; }
   .hero-bottom { justify-content: center; }
 }
+
 </style>
