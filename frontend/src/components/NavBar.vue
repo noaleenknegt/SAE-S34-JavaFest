@@ -1,13 +1,24 @@
 <script setup>
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter, useRoute } from 'vue-router'
 import { useCartStore } from '@/stores/cart.js'
+import { useAuthStore } from '@/stores/auth.js'
 import { useI18n } from 'vue-i18n'
 
+const router = useRouter()
+const route = useRoute()
 const cart = useCartStore()
+const auth = useAuthStore()
 const { t, locale } = useI18n()
 
 function setLang(lang) {
   locale.value = lang
+}
+
+async function handleLogout() {
+  await auth.logout()
+  if (route.meta?.requiresAuth) {
+    await router.push({ name: 'login' })
+  }
 }
 </script>
 
@@ -22,6 +33,7 @@ function setLang(lang) {
       <nav class="main-nav" :aria-label="t('nav.mainNavAria')">
         <RouterLink to="/billets">{{ t('nav.tickets') }}</RouterLink>
         <RouterLink to="/merch">{{ t('nav.merch') }}</RouterLink>
+        <RouterLink v-if="auth.isAuthenticated" to="/mon-billet">{{ t('nav.myTicket') }}</RouterLink>
         <RouterLink to="/contact">{{ t('nav.contact') }}</RouterLink>
       </nav>
 
@@ -48,9 +60,28 @@ function setLang(lang) {
           </button>
         </div>
 
-        <RouterLink class="login-link" to="/login">
+        <RouterLink v-if="!auth.isAuthenticated" class="login-link" to="/login">
           {{ t('nav.login') }} <span>↗</span>
         </RouterLink>
+
+        <div v-else class="auth-group">
+          <RouterLink
+            class="user-pill"
+            to="/mon-billet"
+            :aria-label="t('nav.myTicketAria', { name: auth.displayName })"
+          >
+            <span class="user-dot" aria-hidden="true"></span>
+            <span class="user-name">{{ auth.displayName }}</span>
+          </RouterLink>
+          <button
+            type="button"
+            class="logout-btn"
+            @click="handleLogout"
+            :aria-label="t('nav.logoutAria')"
+          >
+            {{ t('nav.logout') }}
+          </button>
+        </div>
 
         <RouterLink class="cart-pill" to="/panier" :aria-label="t('nav.cartAria')">
           <svg
@@ -245,6 +276,71 @@ function setLang(lang) {
   border-color: #ee6b4b;
 }
 
+.auth-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fffaf4;
+  background: #20172b;
+  border: 1px solid #20172b;
+  border-radius: 30px;
+  padding: 10px 15px;
+  text-decoration: none;
+  white-space: nowrap;
+  max-width: 170px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.user-pill:hover,
+.user-pill.router-link-active {
+  background: #37234a;
+  border-color: #37234a;
+}
+
+.user-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffcb65;
+  flex-shrink: 0;
+}
+
+.user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #20172b;
+  background: #fffaf4;
+  border: 1px solid #d7bfb0;
+  border-radius: 30px;
+  padding: 10px 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.logout-btn:hover {
+  border-color: #ee6b4b;
+  color: #b74429;
+}
+
 .cart-pill {
   display: inline-flex;
   align-items: center;
@@ -337,6 +433,16 @@ function setLang(lang) {
     font-size: 10px;
   }
 
+  .user-pill,
+  .logout-btn {
+    padding: 8px 11px;
+    font-size: 11px;
+  }
+
+  .user-pill {
+    max-width: 130px;
+  }
+
   .login-link span {
     margin-left: 5px;
   }
@@ -401,6 +507,16 @@ function setLang(lang) {
   .login-link {
     padding: 7px 9px;
     font-size: 9.5px;
+  }
+
+  .user-pill,
+  .logout-btn {
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+
+  .user-pill {
+    max-width: 96px;
   }
 
   .cart-pill {

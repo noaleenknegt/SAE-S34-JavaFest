@@ -45,6 +45,7 @@ let users = [
   { _id: "u-lucas", name: "Lucas Frichet", login: "luluf", password: "lucas1234", email: "lucas.frichet@example.org", role: "public", providerId: null },
   { _id: "u-damien", name: "Damien Lugbull", login: "dadal", password: "damien12345", email: "damien.lugbull@example.org", role: "public", providerId: null },
   { _id: "u-client", name: "Client 1", login: "client1", password: "client1", email: "client1@example.org", role: "public", providerId: null },
+  { _id: "u-emma", name: "Emma Moreau", login: "emma", password: "emma1234", email: "emma.moreau@example.org", role: "public", providerId: null },
 
   { _id: "u-saucegod", name: "Saucegod", login: "saucegod", password: "saucegod1234", email: "booking@csaucegod.fr", role: "prestataire", providerId: "p-saucegod" },
   { _id: "u-ezymna", name: "DJ Ezymna", login: "Ezymna", password: "Ezymna1234", email: "contact@ezymna.fr", role: "prestataire", providerId: "p-ezymna" },
@@ -298,15 +299,26 @@ let ticketTypes = [
   },
 ];
 
-// day : date du pass 1 jour, null pour les pass 3 jours et VIP
-// qrCode : contenu encodé dans le QR code (à transformer en image côté front)
+// ---------- Commandes & Billets ----------
+// orderId relie chaque billet à une commande précise appartenant à un utilisateur (userId)
+let orders = [
+  { _id: "JF-2027-0001", orderNumber: "JF-2027-0001", userId: "u-lucas", holderName: "Lucas Frichet", holderEmail: "lucas.frichet@example.org", total: 180, status: "confirmed", createdAt: "2027-03-14T10:22:00+01:00" },
+  { _id: "JF-2027-0002", orderNumber: "JF-2027-0002", userId: "u-damien", holderName: "Damien Lugbull", holderEmail: "damien.lugbull@example.org", total: 120, status: "confirmed", createdAt: "2027-03-14T10:22:00+01:00" },
+  { _id: "JF-2027-0003", orderNumber: "JF-2027-0003", userId: "u-client", holderName: "Client 1", holderEmail: "client1@example.org", total: 180, status: "confirmed", createdAt: "2027-04-02T18:45:00+02:00" },
+  { _id: "JF-2027-0004", orderNumber: "JF-2027-0004", userId: "u-lucas", holderName: "Chloé Petit", holderEmail: "chloe.petit@example.org", total: 440, status: "confirmed", createdAt: "2027-04-20T09:05:00+02:00" },
+  { _id: "JF-2027-0005", orderNumber: "JF-2027-0005", userId: "u-damien", holderName: "Chloé Petit", holderEmail: "chloe.petit@example.org", total: 90, status: "confirmed", createdAt: "2027-04-20T09:05:00+02:00" },
+  { _id: "JF-2027-0006", orderNumber: "JF-2027-0006", userId: "u-client", holderName: "Bob Durand", holderEmail: "bob.durand@example.org", total: 180, status: "confirmed", createdAt: "2027-05-01T20:10:00+02:00" },
+];
+
+// day : date du pass 1 jour, null pour les pass multi-jours
+// code / qrCode : code unique (JF27-XXXX) encodé dans le QR code côté front
 let tickets = [
-  { _id: "t-0001", ticketTypeId: "tt-3jours", userId: "u-lucas", holderName: "Lucas Frichet", holderEmail: "lucas.frichet@example.org", day: null, qrCode: "LJF2027-PASS3J-0001-A7F3K9", purchaseDate: "2027-03-14T10:22:00+01:00", used: false },
-  { _id: "t-0002", ticketTypeId: "tt-2jours", userId: "u-damien", holderName: "Damien Lugbull", holderEmail: "damien.lugbull@example.org", day: ["2027-07-10", "2027-07-11"], qrCode: "LJF2027-VIP-0002-M2P8Q1", purchaseDate: "2027-03-14T10:22:00+01:00", used: false },
-  { _id: "t-0003", ticketTypeId: "tt-1jour", userId: "u-client", holderName: "client1", holderEmail: "client1@example.org", day: "2027-07-10", qrCode: "LJF2027-PASS1J-0003-X5D2L7", purchaseDate: "2027-04-02T18:45:00+02:00", used: false },
-  { _id: "t-0004", ticketTypeId: "tt-4jours", userId: "u-lucas", holderName: "Chloé Petit", holderEmail: "chloe.petit@example.org", day: "2027-07-09", qrCode: "LJF2027-PASS1J-0004-B9R4T6", purchaseDate: "2027-04-20T09:05:00+02:00", used: false },
-  { _id: "t-0005", ticketTypeId: "tt-1jour", userId: "u-damien", holderName: "Chloé Petit", holderEmail: "chloe.petit@example.org", day: "2027-07-11", qrCode: "LJF2027-PASS1J-0005-H1W8Z3", purchaseDate: "2027-04-20T09:05:00+02:00", used: false },
-  { _id: "t-0006", ticketTypeId: "tt-3jours", userId: "u-client", holderName: "Bob Durand", holderEmail: "bob.durand@example.org", day: null, qrCode: "LJF2027-PASS3J-0006-C6N2V5", purchaseDate: "2027-05-01T20:10:00+02:00", used: false },
+  { _id: "t-0001", orderId: "JF-2027-0001", ticketTypeId: "tt-3jours", userId: "u-lucas", holderName: "Lucas Frichet", holderEmail: "lucas.frichet@example.org", day: null, validDays: ["2027-07-09", "2027-07-10", "2027-07-11"], quantity: 1, unitPrice: 180, totalPrice: 180, code: "JF27-A7F3", qrCode: "JF27-A7F3", purchaseDate: "2027-03-14T10:22:00+01:00", used: false },
+  { _id: "t-0002", orderId: "JF-2027-0002", ticketTypeId: "tt-2jours", userId: "u-damien", holderName: "Damien Lugbull", holderEmail: "damien.lugbull@example.org", day: ["2027-07-09", "2027-07-10"], validDays: ["2027-07-09", "2027-07-10"], quantity: 1, unitPrice: 120, totalPrice: 120, code: "JF27-M2P8", qrCode: "JF27-M2P8", purchaseDate: "2027-03-14T10:22:00+01:00", used: false },
+  { _id: "t-0003", orderId: "JF-2027-0003", ticketTypeId: "tt-1jour", userId: "u-client", holderName: "Client 1", holderEmail: "client1@example.org", day: "2027-07-10", validDays: ["2027-07-10"], quantity: 2, unitPrice: 90, totalPrice: 180, code: "JF27-X5D2", qrCode: "JF27-X5D2", purchaseDate: "2027-04-02T18:45:00+02:00", used: false },
+  { _id: "t-0004", orderId: "JF-2027-0004", ticketTypeId: "tt-4jours", userId: "u-lucas", holderName: "Chloé Petit", holderEmail: "chloe.petit@example.org", day: null, validDays: ["2027-07-08", "2027-07-09", "2027-07-10", "2027-07-11"], quantity: 2, unitPrice: 220, totalPrice: 440, code: "JF27-B9R4", qrCode: "JF27-B9R4", purchaseDate: "2027-04-20T09:05:00+02:00", used: false },
+  { _id: "t-0005", orderId: "JF-2027-0005", ticketTypeId: "tt-1jour", userId: "u-damien", holderName: "Chloé Petit", holderEmail: "chloe.petit@example.org", day: "2027-07-11", validDays: ["2027-07-11"], quantity: 1, unitPrice: 90, totalPrice: 90, code: "JF27-H1W8", qrCode: "JF27-H1W8", purchaseDate: "2027-04-20T09:05:00+02:00", used: false },
+  { _id: "t-0006", orderId: "JF-2027-0006", ticketTypeId: "tt-3jours", userId: "u-client", holderName: "Bob Durand", holderEmail: "bob.durand@example.org", day: null, validDays: ["2027-07-09", "2027-07-10", "2027-07-11"], quantity: 1, unitPrice: 180, totalPrice: 180, code: "JF27-C6N2", qrCode: "JF27-C6N2", purchaseDate: "2027-05-01T20:10:00+02:00", used: false },
 ];
 
 // ---------- Réservation de repas ----------
@@ -427,6 +439,7 @@ export {
   providers,
   performances,
   ticketTypes,
+  orders,
   tickets,
   meals,
   mealSlots,
