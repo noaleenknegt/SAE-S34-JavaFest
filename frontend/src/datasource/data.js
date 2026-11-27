@@ -240,8 +240,15 @@ let ticketTypes = [
     scope: "1-jour",
     day: null,
     price: 90,
-    quantityTotal: 3000,
-    quantityLeft: 2,
+    // Stock géré JOUR PAR JOUR : chaque journée du festival a son propre quota
+    // (quantityTotal = quota par jour, quantityLeftByDay = places restantes par jour)
+    quantityTotal: 750,
+    quantityLeftByDay: {
+      "2027-07-08": 2,
+      "2027-07-09": 540,
+      "2027-07-10": 0,
+      "2027-07-11": 310,
+    },
     description: tr(
       "Accès au festival pour la journée de votre choix.",
       "Festival access for the single day of your choice."
@@ -331,14 +338,15 @@ let mealReservations = [
 // ---------- Boutique merch ----------
 // category : "t-shirt" | "affiche" | "goodies"
 let merchItems = [
-  { _id: "mi-tshirt-noir", name: tr("T-shirt Java Festival noir", "Java Festival Black T-shirt"), category: "t-shirt", description: tr("T-shirt 100 % coton bio, logo du festival.", "100% organic cotton t-shirt, official festival logo."), price: 25, image: "img/merch/tshirt-noir.jpg", sizes: ["S", "M", "L", "XL"], colors: ["noir"], stock: 120 },
-  { _id: "mi-tshirt-blanc", name: tr("T-shirt Java Festival blanc", "Java Festival White T-shirt"), category: "t-shirt", description: tr("T-shirt 100 % coton bio, impression dos line-up.", "100% organic cotton t-shirt, lineup print on the back."), price: 25, image: "img/merch/tshirt-blanc.jpg", sizes: ["S", "M", "L", "XL"], colors: ["blanc"], stock: 80 },
-  { _id: "mi-affiche", name: tr("Affiche officielle 2027", "Official 2027 Poster"), category: "affiche", description: tr("Affiche A2 sur papier épais, tirage limité.", "A2 poster on heavyweight paper, limited edition."), price: 12, image: "img/merch/affiche-2027.jpg", sizes: [], colors: [], stock: 150 },
-  { _id: "mi-totebag", name: tr("Tote bag Java", "Java Tote Bag"), category: "goodies", description: tr("Sac en toile résistant.", "Durable canvas tote bag."), price: 9, image: "img/merch/totebag.jpg", sizes: [], colors: ["écru", "noir"], stock: 200 },
-  { _id: "mi-gourde", name: tr("Gourde Java 50 cl", "Java 50 cl Water Bottle"), category: "goodies", description: tr("Gourde réutilisable inox, sans plastique.", "Stainless steel reusable water bottle, plastic-free."), price: 15, image: "img/merch/gourde.jpg", sizes: [], colors: ["argent"], stock: 60 },
-  { _id: "mi-bouchons", name: tr("Bouchons d'oreilles festival", "Festival Earplugs"), category: "goodies", description: tr("Protections auditives réutilisables avec étui.", "Reusable hearing protection with carry case."), price: 6, image: "img/merch/bouchons.jpg", sizes: [], colors: [], stock: 0 },
+  { _id: "mi-tshirt-noir", name: tr("T-shirt Java Festival noir", "Java Festival Black T-shirt"), category: "t-shirt", description: tr("T-shirt 100 % coton bio, logo du festival.", "100% organic cotton t-shirt, official festival logo."), price: 25, image: "img/merch/tshirt-noir.jpg", variants: [{ size: "S", color: "noir", stock: 20 }, { size: "M", color: "noir", stock: 45 }, { size: "L", color: "noir", stock: 40 }, { size: "XL", color: "noir", stock: 15 }] },
+  { _id: "mi-tshirt-blanc", name: tr("T-shirt Java Festival blanc", "Java Festival White T-shirt"), category: "t-shirt", description: tr("T-shirt 100 % coton bio, impression dos line-up.", "100% organic cotton t-shirt, lineup print on the back."), price: 25, image: "img/merch/tshirt-blanc.jpg", variants: [{ size: "S", color: "blanc", stock: 0 }, { size: "M", color: "blanc", stock: 30 }, { size: "L", color: "blanc", stock: 35 }, { size: "XL", color: "blanc", stock: 15 }] },
+  { _id: "mi-affiche", name: tr("Affiche officielle 2027", "Official 2027 Poster"), category: "affiche", description: tr("Affiche A2 sur papier épais, tirage limité.", "A2 poster on heavyweight paper, limited edition."), price: 12, image: "img/merch/affiche-2027.jpg", variants: [{ size: null, color: null, stock: 150 }] },
+  { _id: "mi-totebag", name: tr("Tote bag Java", "Java Tote Bag"), category: "goodies", description: tr("Sac en toile résistant.", "Durable canvas tote bag."), price: 9, image: "img/merch/totebag.jpg", variants: [{ size: null, color: "écru", stock: 120 }, { size: null, color: "noir", stock: 80 }] },
+  { _id: "mi-gourde", name: tr("Gourde Java 50 cl", "Java 50 cl Water Bottle"), category: "goodies", description: tr("Gourde réutilisable inox, sans plastique.", "Stainless steel reusable water bottle, plastic-free."), price: 15, image: "img/merch/gourde.jpg", variants: [{ size: null, color: "argent", stock: 60 }] },
+  { _id: "mi-bouchons", name: tr("Bouchons d'oreilles festival", "Festival Earplugs"), category: "goodies", description: tr("Protections auditives réutilisables avec étui.", "Reusable hearing protection with carry case."), price: 6, image: "img/merch/bouchons.jpg", variants: [{ size: null, color: null, stock: 0 }] },
 ];
 
+// variants : un stock PAR combinaison taille / couleur (null = pas de choix pour cet article)
 // status : "precommandee" | "retiree" | "annulee"  (retrait sur place)
 let merchOrders = [
   { _id: "mo-1", userId: "u-lucas", items: [{ itemId: "mi-tshirt-noir", size: "M", color: "noir", quantity: 1, unitPrice: 25 }, { itemId: "mi-affiche", size: null, color: null, quantity: 2, unitPrice: 12 }], total: 49, status: "precommandee", date: "2027-05-10T21:03:00+02:00" },

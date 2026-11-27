@@ -76,7 +76,9 @@
     "featPaymentDesc": "Protected transactions and instant confirmation",
     "bannerEyebrow": "WANT TO TAKE HOME A SOUVENIR?",
     "bannerTitle": "Discover official<br />festival merch.",
-    "bannerCta": "Visit shop"
+    "bannerCta": "Visit shop",
+    "dayFull": "Day sold out",
+    "dayFullMsg": "This day is sold out, please pick another date."
   },
   "merch": {
     "eyebrow": "THE FESTIVAL SHOP",
@@ -120,7 +122,14 @@
       "blanc": "White",
       "écru": "Ecru",
       "argent": "Silver"
-    }
+    },
+    "addToCartQty": "Add {count} to cart",
+    "allInCart": "All the stock is in your cart",
+    "qtyAria": "Quantity",
+    "decreaseAria": "Decrease quantity",
+    "increaseAria": "Increase quantity",
+    "chooseSize": "Pick a size to add this item.",
+    "chooseColor": "Pick a color to add this item."
   },
   "cart": {
     "heroEyebrow": "2027 EDITION · LA JAVA",
@@ -151,7 +160,11 @@
     "vatIncluded": "20% VAT included",
     "checkoutBtn": "Proceed to checkout",
     "perkSecure": "Secure and instant payment",
-    "perkEticket": "E-tickets sent by email with QR code"
+    "perkEticket": "E-tickets sent by email with QR code",
+    "qtyAria": "Quantity",
+    "decreaseAria": "Decrease quantity",
+    "increaseAria": "Increase quantity",
+    "maxReached": "Maximum stock reached"
   },
   "checkout": {
     "title": "Welcome to JavaFest Checkout!",

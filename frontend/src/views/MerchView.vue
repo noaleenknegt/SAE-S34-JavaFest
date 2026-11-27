@@ -1,4 +1,5 @@
 <script setup>
+import { reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { festival, merchItems } from '@/datasource/data.js'
 import { useCartStore } from '@/stores/cart.js'
@@ -6,6 +7,106 @@ import { localize } from '@/i18n'
 
 const cart = useCartStore()
 const { t, locale } = useI18n()
+
+// Choix en cours pour chaque article (avant l'ajout au panier)
+const quantities = reactive({})
+const selectedSize = reactive({})
+const selectedColor = reactive({})
+
+// Tailles et couleurs proposées, déduites des variantes (une variante = une taille + une couleur + son stock)
+function sizesOf(item) {
+  return [...new Set(item.variants.map((v) => v.size).filter(Boolean))]
+}
+function colorsOf(item) {
+  return [...new Set(item.variants.map((v) => v.color).filter(Boolean))]
+}
+
+// Taille / couleur choisie. S'il n'y a qu'un seul choix possible, il est pris automatiquement.
+function chosenSize(item) {
+  const sizes = sizesOf(item)
+  return selectedSize[item._id] ?? (sizes.length === 1 ? sizes[0] : null)
+}
+function chosenColor(item) {
+  const colors = colorsOf(item)
+  return selectedColor[item._id] ?? (colors.length === 1 ? colors[0] : null)
+}
+
+// Le choix est complet quand toutes les options nécessaires sont sélectionnées
+function isChoiceComplete(item) {
+  return (!sizesOf(item).length || !!chosenSize(item)) && (!colorsOf(item).length || !!chosenColor(item))
+}
+function missingChoiceKey(item) {
+  return sizesOf(item).length && !chosenSize(item) ? 'merch.chooseSize' : 'merch.chooseColor'
+}
+function currentOptions(item) {
+  return { size: chosenSize(item), color: chosenColor(item) }
+}
+
+// Stock total de l'article, toutes variantes confondues (sans le panier)
+function totalStock(item) {
+  return item.variants.reduce((sum, v) => sum + v.stock, 0)
+}
+
+// Stock restant d'une variante, panier déduit
+function variantRemaining(item, size, color) {
+  return cart.remainingStock('item', item._id, { size, color })
+}
+
+// Stock restant affiché : celui de la variante choisie, ou le total tant que le choix n'est pas fini
+function remaining(item) {
+  if (!isChoiceComplete(item)) {
+    return item.variants.reduce((sum, v) => sum + variantRemaining(item, v.size, v.color), 0)
+  }
+  const { size, color } = currentOptions(item)
+  return variantRemaining(item, size, color)
+}
+
+// Quantité maximale qu'on peut choisir maintenant (0 tant que taille / couleur ne sont pas choisies)
+function maxQty(item) {
+  return isChoiceComplete(item) ? remaining(item) : 0
+}
+
+// Une taille (ou une couleur) est sélectionnable s'il reste du stock pour au moins une variante
+function isOptionAvailable(item, kind, value) {
+  return item.variants.some((v) => v[kind] === value && variantRemaining(item, v.size, v.color) > 0)
+}
+
+function chooseOption(item, kind, value) {
+  if (!isOptionAvailable(item, kind, value)) return
+  if (kind === 'size') {
+    selectedSize[item._id] = value
+    const color = selectedColor[item._id]
+    // si la couleur déjà choisie n'existe plus dans cette taille, on la désélectionne
+    if (color && variantRemaining(item, value, color) <= 0) delete selectedColor[item._id]
+  } else {
+    selectedColor[item._id] = value
+    const size = selectedSize[item._id]
+    if (size && variantRemaining(item, size, value) <= 0) delete selectedSize[item._id]
+  }
+  quantities[item._id] = 1
+}
+
+function qty(item) {
+  return Math.max(1, Math.min(quantities[item._id] ?? 1, maxQty(item) || 1))
+}
+
+function decrease(item) {
+  quantities[item._id] = Math.max(1, qty(item) - 1)
+}
+
+function increase(item) {
+  quantities[item._id] = Math.min(maxQty(item), qty(item) + 1)
+}
+
+function canAdd(item) {
+  return isChoiceComplete(item) && remaining(item) >= 1
+}
+
+function add(item) {
+  if (!canAdd(item)) return
+  cart.addItem('item', item, currentOptions(item), qty(item))
+  quantities[item._id] = 1
+}
 </script>
 
 <template>
@@ -101,18 +202,37 @@ const { t, locale } = useI18n()
             <h3 class="mc-card-title">{{ localize(item.name, locale) }}</h3>
             <p class="mc-card-desc">{{ localize(item.description, locale) }}</p>
 
-            <!-- Options disponibles (tailles, couleurs) -->
-            <div
-              v-if="(item.sizes && item.sizes.length) || (item.colors && item.colors.length)"
-              class="mc-card-specs"
-            >
-              <div v-if="item.sizes && item.sizes.length" class="mc-specs-row">
+            <!-- Choix de la taille et de la couleur (avec le stock de chaque variante) -->
+            <div v-if="sizesOf(item).length || colorsOf(item).length" class="mc-card-specs">
+              <div v-if="sizesOf(item).length" class="mc-specs-row">
                 <span class="mc-specs-label">{{ t('merch.sizesLabel') }}</span>
-                <span v-for="size in item.sizes" :key="size" class="mc-specs-pill">{{ size }}</span>
+                <button
+                  v-for="size in sizesOf(item)"
+                  :key="size"
+                  type="button"
+                  class="mc-specs-pill mc-pill-btn"
+                  :class="{ 'is-active': chosenSize(item) === size }"
+                  :disabled="!isOptionAvailable(item, 'size', size)"
+                  :aria-pressed="chosenSize(item) === size"
+                  @click="chooseOption(item, 'size', size)"
+                >
+                  {{ size }}
+                </button>
               </div>
-              <div v-if="item.colors && item.colors.length" class="mc-specs-row">
+              <div v-if="colorsOf(item).length" class="mc-specs-row">
                 <span class="mc-specs-label">{{ t('merch.colorsLabel') }}</span>
-                <span v-for="color in item.colors" :key="color" class="mc-specs-pill">{{ t('merch.colors.' + color) || color }}</span>
+                <button
+                  v-for="color in colorsOf(item)"
+                  :key="color"
+                  type="button"
+                  class="mc-specs-pill mc-pill-btn"
+                  :class="{ 'is-active': chosenColor(item) === color }"
+                  :disabled="!isOptionAvailable(item, 'color', color)"
+                  :aria-pressed="chosenColor(item) === color"
+                  @click="chooseOption(item, 'color', color)"
+                >
+                  {{ t('merch.colors.' + color) || color }}
+                </button>
               </div>
             </div>
           </div>
@@ -125,7 +245,7 @@ const { t, locale } = useI18n()
             </div>
 
             <div class="mc-action-box">
-              <div v-if="item.stock === 0" class="mc-soldout-box">
+              <div v-if="totalStock(item) === 0" class="mc-soldout-box">
                 <span class="mc-soldout-badge">{{ t('merch.soldOut') }}</span>
                 <button type="button" class="mc-btn-add mc-btn-disabled" disabled aria-disabled="true">
                   <span>{{ t('merch.soldOut') }}</span>
@@ -134,17 +254,45 @@ const { t, locale } = useI18n()
               <template v-else>
                 <div class="mc-stock-info">
                   <span class="mc-stock-dot"></span>
-                  <span>{{ t('merch.stockRemaining', { count: item.stock }, item.stock) }}</span>
+                  <span v-if="remaining(item) > 0">
+                    {{ t('merch.stockRemaining', { count: remaining(item) }, remaining(item)) }}
+                  </span>
+                  <span v-else>{{ t('merch.allInCart') }}</span>
                 </div>
+
+                <div class="mc-stepper" role="group" :aria-label="t('merch.qtyAria')">
+                  <button
+                    type="button"
+                    class="mc-stepper-btn"
+                    :disabled="qty(item) <= 1"
+                    :aria-label="t('merch.decreaseAria')"
+                    @click="decrease(item)"
+                  >
+                    −
+                  </button>
+                  <span class="mc-stepper-count" aria-live="polite">{{ qty(item) }}</span>
+                  <button
+                    type="button"
+                    class="mc-stepper-btn"
+                    :disabled="qty(item) >= maxQty(item)"
+                    :aria-label="t('merch.increaseAria')"
+                    @click="increase(item)"
+                  >
+                    +
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   class="mc-btn-add"
-                  @click="cart.addItem('item', item)"
+                  :disabled="!canAdd(item)"
+                  @click="add(item)"
                   :aria-label="t('merch.addToCartAria', { name: localize(item.name, locale) })"
                 >
-                  <span>{{ t('merch.addToCart') }}</span>
+                  <span>{{ t('merch.addToCartQty', { count: qty(item) }) }}</span>
                   <span class="mc-btn-plus">+</span>
                 </button>
+                <p v-if="!isChoiceComplete(item)" class="mc-help-hint">{{ t(missingChoiceKey(item)) }}</p>
               </template>
             </div>
           </div>
@@ -622,6 +770,45 @@ const { t, locale } = useI18n()
   justify-content: space-between;
   gap: 12px;
 }
+/* Pastilles taille / couleur cliquables */
+.mc-pill-btn {
+  border: 1px solid transparent;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.mc-pill-btn:hover:not(:disabled):not(.is-active) {
+  background: rgba(255, 255, 255, 0.3);
+}
+.mc-pill-btn.is-active {
+  background: #fffaf4;
+  color: #20172b;
+  border-color: #fffaf4;
+}
+.mc-pill-btn:disabled {
+  opacity: .4;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.mc-card-3 .mc-pill-btn.is-active {
+  background: #20172b;
+  color: #fffaf4;
+  border-color: #20172b;
+}
+.mc-help-hint {
+  margin: 0;
+  max-width: 190px;
+  text-align: right;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #ffd46b;
+}
+.mc-card-3 .mc-help-hint {
+  color: #7a3b12;
+}
+
 .mc-price-box {
   display: flex;
   flex-direction: column;
@@ -643,6 +830,44 @@ const { t, locale } = useI18n()
   align-items: flex-end;
   gap: 7px;
 }
+/* Sélecteur de quantité (style minimal, à adapter par la personne en charge du design) */
+.mc-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(32, 23, 43, 0.25);
+  border-radius: 6px;
+  background: #fffaf4;
+  overflow: hidden;
+}
+.mc-stepper-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #20172b;
+  cursor: pointer;
+}
+.mc-stepper-btn:hover:not(:disabled) {
+  background: #f4e8dc;
+  color: #ed6b4b;
+}
+.mc-stepper-btn:disabled {
+  color: #c7b8ad;
+  cursor: not-allowed;
+}
+.mc-stepper-count {
+  min-width: 26px;
+  text-align: center;
+  font: 700 13px 'Space Grotesk', sans-serif;
+  color: #20172b;
+  padding: 0 4px;
+}
+.mc-btn-add:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .mc-stock-info {
   display: inline-flex;
   align-items: center;
