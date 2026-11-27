@@ -8,6 +8,7 @@ const router = createRouter({
     { path: '/', name: 'home', component: HomeView },
     { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue') },
     { path: '/billets', name: 'billets', component: () => import('@/views/TicketsView.vue') },
+    { path: '/restauration', name: 'restauration', component: () => import('@/views/FoodView.vue') },
     { path: '/merch', name: 'merch', component: () => import('@/views/MerchView.vue') },
     { path: '/panier', name: 'panier', component: () => import('@/views/CartView.vue') },
     {
