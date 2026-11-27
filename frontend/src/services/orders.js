@@ -1,5 +1,6 @@
 import {
   festival,
+  merchItems,
   orders as seedOrders,
   tickets as seedTickets,
   ticketTypes,
@@ -170,6 +171,19 @@ export async function createOrder(userId, cartLines, options = {}) {
   const createdTickets = []
   let orderTotal = 0
 
+  // Phase 1 : validation de TOUTES les lignes (cumul des quantités par stock),
+  // les mutations de stock sont appliquées seulement en phase 2 (atomicité).
+  const demand = new Map()
+  const stockMutations = []
+  function reserve(key, qty, available, apply) {
+    const total = (demand.get(key) || 0) + qty
+    if (total > available) {
+      throw new ServiceError('OUT_OF_STOCK', 'Not enough stock remaining.', 409)
+    }
+    demand.set(key, total)
+    stockMutations.push(() => apply(qty))
+  }
+
   for (const line of cartLines) {
     const qty = Math.max(1, Number.parseInt(line.quantity, 10) || 1)
 
@@ -178,8 +192,24 @@ export async function createOrder(userId, cartLines, options = {}) {
       if (!ticketType) {
         throw new ServiceError('INVALID_TICKET_TYPE', `Unknown pass: ${line.itemId}`, 400)
       }
-      if (typeof ticketType.quantityLeft === 'number' && ticketType.quantityLeft < qty) {
-        throw new ServiceError('OUT_OF_STOCK', 'Not enough tickets remaining.', 409)
+      const byDay = ticketType.quantityLeftByDay
+      const requestedDay = typeof line.options?.day === 'string' ? line.options.day.trim() : ''
+      if (byDay) {
+        if (!requestedDay) {
+          throw new ServiceError('MISSING_DAY', 'Day selection is required for this pass.', 400)
+        }
+        reserve(
+          `ticket:${ticketType._id}:${requestedDay}`,
+          qty,
+          Number(byDay[requestedDay] ?? 0),
+          (n) => {
+            byDay[requestedDay] = Math.max(0, (byDay[requestedDay] ?? 0) - n)
+          }
+        )
+      } else if (typeof ticketType.quantityLeft === 'number') {
+        reserve(`ticket:${ticketType._id}`, qty, ticketType.quantityLeft, (n) => {
+          ticketType.quantityLeft = Math.max(0, ticketType.quantityLeft - n)
+        })
       }
 
       const unitPrice = Number(ticketType.price ?? line.unitPrice ?? 0)
@@ -213,10 +243,6 @@ export async function createOrder(userId, cartLines, options = {}) {
         used: false,
       }
 
-      if (typeof ticketType.quantityLeft === 'number') {
-        ticketType.quantityLeft = Math.max(0, ticketType.quantityLeft - qty)
-      }
-
       createdTickets.push(ticketRecord)
       orderTotal += totalPrice
       normalizedLines.push({
@@ -227,6 +253,19 @@ export async function createOrder(userId, cartLines, options = {}) {
         options: line.options || {},
       })
     } else {
+      const merchItem = merchItems.find((m) => m._id === line.itemId)
+      if (merchItem) {
+        const size = line.options?.size ?? null
+        const color = line.options?.color ?? null
+        const variant = merchItem.variants?.find((v) => v.size === size && v.color === color)
+        if (!variant) {
+          throw new ServiceError('OUT_OF_STOCK', 'Unknown product variant.', 409)
+        }
+        reserve(`item:${merchItem._id}:${size}:${color}`, qty, variant.stock, (n) => {
+          variant.stock = Math.max(0, variant.stock - n)
+        })
+      }
+
       const unitPrice = Number(line.unitPrice ?? 0)
       orderTotal += unitPrice * qty
       normalizedLines.push({
@@ -238,6 +277,9 @@ export async function createOrder(userId, cartLines, options = {}) {
       })
     }
   }
+
+  // Phase 2 : toutes les lignes sont valides, on décrémente les stocks
+  stockMutations.forEach((mutate) => mutate())
 
   const orderRecord = {
     _id: orderId,
