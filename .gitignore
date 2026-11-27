@@ -86,3 +86,6 @@ backend/*.timestamp-*-*.mjs
 
 # Specs
 SPECIFICATIONS_S3.md
+
+# Tests
+frontend/tests/
