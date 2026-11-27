@@ -26,7 +26,7 @@ const dateFestival = computed(() => {
       <div class="hero-content">
         <p class="eyebrow"><span class="live-dot"></span> {{ t('home.eyebrow') }}</p>
         <h1>{{ t('home.title1') }}<br /><span>{{ t('home.title2') }}</span><br />{{ t('home.title3') }}</h1>
-        <p class="tagline">Java'Fest <em>extends</em> {{ locale === 'fr' ? 'kiff !' : 'pure joy!' }}</p>
+        <p class="tagline">Java'Fest <em>extends</em> {{ locale === 'fr' ? 'Kiff {' : 'pure joy!' }}</p>
         <p class="intro">{{ t('home.intro') }}</p>
         <div class="hero-actions">
           <RouterLink class="button button-light" to="/billets">{{ t('home.ctaTickets') }} <span>↗</span></RouterLink>

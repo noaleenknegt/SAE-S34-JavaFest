@@ -8,7 +8,8 @@
     "cartAria": "Mon panier",
     "cartLabel": "Panier",
     "langAria": "Choisir la langue",
-    "contact": "Nous contacter"
+    "contact": "Nous contacter",
+    "food": "Restauration"
   },
   "home": {
     "eyebrow": "L'ÉTÉ A SON RENDEZ-VOUS",
@@ -76,7 +77,9 @@
     "featPaymentDesc": "Transactions protégées et confirmation immédiate",
     "bannerEyebrow": "ENVIE DE REPARTIR AVEC UN SOUVENIR ?",
     "bannerTitle": "Découvre le merch<br />officiel du festival.",
-    "bannerCta": "Visiter la boutique"
+    "bannerCta": "Visiter la boutique",
+    "dayFull": "Jour complet",
+    "dayFullMsg": "Ce jour est complet, choisis une autre date."
   },
   "merch": {
     "eyebrow": "LA BOUTIQUE DU FESTIVAL",
@@ -120,7 +123,14 @@
       "blanc": "Blanc",
       "écru": "Écru",
       "argent": "Argent"
-    }
+    },
+    "addToCartQty": "Ajouter {count} au panier",
+    "allInCart": "Tout le stock est dans ton panier",
+    "qtyAria": "Quantité",
+    "decreaseAria": "Diminuer la quantité",
+    "increaseAria": "Augmenter la quantité",
+    "chooseSize": "Choisis une taille pour ajouter cet article.",
+    "chooseColor": "Choisis un coloris pour ajouter cet article."
   },
   "cart": {
     "heroEyebrow": "ÉDITION 2027 · LA JAVA",
@@ -151,7 +161,11 @@
     "vatIncluded": "TVA 20% incluse",
     "checkoutBtn": "Passer au paiement",
     "perkSecure": "Paiement sécurisé et instantané",
-    "perkEticket": "E-billets envoyés par email avec QR code"
+    "perkEticket": "E-billets envoyés par email avec QR code",
+    "qtyAria": "Quantité",
+    "decreaseAria": "Diminuer la quantité",
+    "increaseAria": "Augmenter la quantité",
+    "maxReached": "Stock maximum atteint"
   },
   "checkout": {
     "title": "Bienvenue sur le paiement JavaFest !",
@@ -210,5 +224,27 @@
     "brand": "JAVA'FEST",
     "text": "De la musique, des sourires et beaucoup de kiff.",
     "copyright": "© {year} — La Java Festival"
+  },
+  "food": {
+    "heroEyebrow": "ÉDITION 2027 · LA JAVA",
+    "heroTitle": "À table <span>au festival.</span>",
+    "heroSub": "Découvre les plats proposés par chaque stand de restauration : prix, options végétariennes et allergènes.",
+    "vegetarianOnly": "Plats végétariens uniquement",
+    "allergenNote": "Un doute sur un allergène ? Demande au stand avant de commander.",
+    "place": "Emplacement",
+    "vegetarian": "Végétarien",
+    "allergensLabel": "Allergènes",
+    "noAllergen": "Sans allergène déclaré",
+    "noMenu": "Le menu de ce stand sera bientôt disponible.",
+    "noVegetarian": "Ce stand ne propose pas de plat végétarien.",
+    "noStands": "Aucun stand de restauration pour le moment.",
+    "allergens": {
+      "gluten": "Gluten",
+      "lait": "Lait",
+      "oeuf": "Œuf",
+      "arachide": "Arachide",
+      "soja": "Soja",
+      "poisson": "Poisson"
+    }
   }
 }

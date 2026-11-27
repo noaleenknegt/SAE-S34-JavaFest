@@ -25,12 +25,62 @@ const jours = computed(() => {
 const quantities = reactive({})
 const selectedDay = reactive({})
 
+// Le pass 1 jour a un stock PAR JOUR (quantityLeftByDay), les autres un stock global
+function isPerDay(ticket) {
+  return !!ticket.quantityLeftByDay
+}
+
+// Places restantes pour un jour précis (pass 1 jour), panier déduit
+function dayRemaining(ticket, day) {
+  return cart.remainingStock('ticket', ticket._id, { day })
+}
+
+function dayOptionLabel(ticket, jour) {
+  return dayRemaining(ticket, jour.value) <= 0
+    ? `${jour.label} — ${t('tickets.dayFull')}`
+    : jour.label
+}
+
+// Stock de base (sans le panier) : somme des jours pour le pass 1 jour
+function baseStock(ticket) {
+  if (isPerDay(ticket)) {
+    return Object.values(ticket.quantityLeftByDay).reduce((sum, n) => sum + n, 0)
+  }
+  return ticket.quantityLeft
+}
+
+// Places restantes (panier déduit).
+// Pass 1 jour : celles du jour choisi, ou le cumul de tous les jours si aucun jour n'est choisi.
 function remaining(ticket) {
-  return ticket.quantityLeft - cart.quantityInCart('ticket', ticket._id)
+  if (isPerDay(ticket)) {
+    const day = selectedDay[ticket._id]
+    if (day) return dayRemaining(ticket, day)
+    return jours.value.reduce((sum, j) => sum + dayRemaining(ticket, j.value), 0)
+  }
+  return cart.remainingStock('ticket', ticket._id)
+}
+
+// Pass totalement indisponible (tous les jours pour le pass 1 jour)
+function isSoldOut(ticket) {
+  return baseStock(ticket) === 0
+}
+
+// Tous les jours (ou le stock) sont pris, en comptant le panier
+function isFull(ticket) {
+  if (isPerDay(ticket)) {
+    return jours.value.every((j) => dayRemaining(ticket, j.value) <= 0)
+  }
+  return remaining(ticket) <= 0
+}
+
+// Le jour choisi pour un pass 1 jour est complet (mais pas forcément les autres)
+function selectedDayFull(ticket) {
+  return isPerDay(ticket) && !!selectedDay[ticket._id] && remaining(ticket) <= 0
 }
 
 function qty(ticket) {
-  return quantities[ticket._id] ?? 1
+  // Toujours borné par le stock (utile quand on change de jour)
+  return Math.max(1, Math.min(quantities[ticket._id] ?? 1, remaining(ticket)))
 }
 
 function decrease(ticket) {
@@ -126,7 +176,7 @@ function formatDay(iso) {
           class="tk-card"
           :class="[
             `tk-card-${index + 1}`,
-            { 'tk-card-soldout': ticket.quantityLeft === 0 || remaining(ticket) <= 0 }
+            { 'tk-card-soldout': isSoldOut(ticket) || isFull(ticket) }
           ]"
         >
           <!-- Header of card -->
@@ -134,11 +184,11 @@ function formatDay(iso) {
             <div class="tk-card-badge-row">
               <span class="tk-code-pill">{{ ticket.code || ticket.scope }}</span>
 
-              <span v-if="ticket.quantityLeft === 0" class="tk-stock-badge tk-stock-soldout">
+              <span v-if="isSoldOut(ticket)" class="tk-stock-badge tk-stock-soldout">
                 {{ t('tickets.soldOut') }}
               </span>
               <span v-else-if="remaining(ticket) <= 0" class="tk-stock-badge tk-stock-soldout">
-                {{ t('tickets.full') }}
+                {{ selectedDayFull(ticket) ? t('tickets.dayFull') : t('tickets.full') }}
               </span>
               <span v-else-if="remaining(ticket) <= 5" class="tk-stock-badge tk-stock-alert">
                 <span class="tk-pulse-dot"></span> {{ t('tickets.stockAlert', { count: remaining(ticket) }, remaining(ticket)) }}
@@ -181,7 +231,7 @@ function formatDay(iso) {
           <!-- Actions / Booking Area -->
           <div class="tk-card-actions">
             <!-- Sold out state -->
-            <div v-if="ticket.quantityLeft === 0 || remaining(ticket) <= 0" class="tk-soldout-box">
+            <div v-if="isSoldOut(ticket) || isFull(ticket)" class="tk-soldout-box">
               <button type="button" class="button tk-btn-soldout" disabled>
                 {{ t('tickets.passUnavailable') }}
               </button>
@@ -202,8 +252,13 @@ function formatDay(iso) {
                     class="tk-day-select"
                   >
                     <option :value="undefined" disabled selected>{{ t('tickets.chooseDayPlaceholder') }}</option>
-                    <option v-for="jour in jours" :key="jour.value" :value="jour.value">
-                      {{ jour.label }}
+                    <option
+                      v-for="jour in jours"
+                      :key="jour.value"
+                      :value="jour.value"
+                      :disabled="dayRemaining(ticket, jour.value) <= 0"
+                    >
+                      {{ dayOptionLabel(ticket, jour) }}
                     </option>
                   </select>
                   <span class="tk-select-chevron" aria-hidden="true">▾</span>
@@ -247,6 +302,9 @@ function formatDay(iso) {
 
               <p v-if="ticket.scope === '1-jour' && !selectedDay[ticket._id]" class="tk-help-hint">
                 {{ t('tickets.dayHelpHint') }}
+              </p>
+              <p v-else-if="selectedDayFull(ticket)" class="tk-help-hint">
+                {{ t('tickets.dayFullMsg') }}
               </p>
             </div>
           </div>

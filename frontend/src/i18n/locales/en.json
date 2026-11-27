@@ -8,7 +8,8 @@
     "cartAria": "My cart",
     "cartLabel": "Cart",
     "langAria": "Select language",
-    "contact": "Contact us"
+    "contact": "Contact us",
+    "food": "Food"
   },
   "home": {
     "eyebrow": "SUMMER HAS ITS RENDEZVOUS",
@@ -76,7 +77,9 @@
     "featPaymentDesc": "Protected transactions and instant confirmation",
     "bannerEyebrow": "WANT TO TAKE HOME A SOUVENIR?",
     "bannerTitle": "Discover official<br />festival merch.",
-    "bannerCta": "Visit shop"
+    "bannerCta": "Visit shop",
+    "dayFull": "Day sold out",
+    "dayFullMsg": "This day is sold out, please pick another date."
   },
   "merch": {
     "eyebrow": "THE FESTIVAL SHOP",
@@ -120,7 +123,14 @@
       "blanc": "White",
       "écru": "Ecru",
       "argent": "Silver"
-    }
+    },
+    "addToCartQty": "Add {count} to cart",
+    "allInCart": "All the stock is in your cart",
+    "qtyAria": "Quantity",
+    "decreaseAria": "Decrease quantity",
+    "increaseAria": "Increase quantity",
+    "chooseSize": "Pick a size to add this item.",
+    "chooseColor": "Pick a color to add this item."
   },
   "cart": {
     "heroEyebrow": "2027 EDITION · LA JAVA",
@@ -151,7 +161,11 @@
     "vatIncluded": "20% VAT included",
     "checkoutBtn": "Proceed to checkout",
     "perkSecure": "Secure and instant payment",
-    "perkEticket": "E-tickets sent by email with QR code"
+    "perkEticket": "E-tickets sent by email with QR code",
+    "qtyAria": "Quantity",
+    "decreaseAria": "Decrease quantity",
+    "increaseAria": "Increase quantity",
+    "maxReached": "Maximum stock reached"
   },
   "checkout": {
     "title": "Welcome to JavaFest Checkout!",
@@ -210,5 +224,27 @@
     "brand": "JAVA'FEST",
     "text": "Music, smiles and good vibes all around.",
     "copyright": "© {year} — La Java Festival"
+  },
+  "food": {
+    "heroEyebrow": "2027 EDITION · LA JAVA",
+    "heroTitle": "Dig in <span>at the festival.</span>",
+    "heroSub": "Discover the dishes offered by each food stand: prices, vegetarian options and allergens.",
+    "vegetarianOnly": "Vegetarian dishes only",
+    "allergenNote": "Unsure about an allergen? Ask the stand before ordering.",
+    "place": "Location",
+    "vegetarian": "Vegetarian",
+    "allergensLabel": "Allergens",
+    "noAllergen": "No declared allergen",
+    "noMenu": "This stand’s menu will be available soon.",
+    "noVegetarian": "This stand has no vegetarian dish.",
+    "noStands": "No food stand for the moment.",
+    "allergens": {
+      "gluten": "Gluten",
+      "lait": "Milk",
+      "oeuf": "Egg",
+      "arachide": "Peanut",
+      "soja": "Soy",
+      "poisson": "Fish"
+    }
   }
 }

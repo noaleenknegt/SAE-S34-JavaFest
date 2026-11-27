@@ -45,6 +45,7 @@ let users = [
   { _id: "u-lucas", name: "Lucas Frichet", login: "luluf", password: "lucas1234", email: "lucas.frichet@example.org", role: "public", providerId: null },
   { _id: "u-damien", name: "Damien Lugbull", login: "dadal", password: "damien12345", email: "damien.lugbull@example.org", role: "public", providerId: null },
   { _id: "u-client", name: "Client 1", login: "client1", password: "client1", email: "client1@example.org", role: "public", providerId: null },
+  { _id: "u-emma", name: "Emma Moreau", login: "emma", password: "emma1234", email: "emma.moreau@example.org", role: "public", providerId: null },
 
   { _id: "u-saucegod", name: "Saucegod", login: "saucegod", password: "saucegod1234", email: "booking@csaucegod.fr", role: "prestataire", providerId: "p-saucegod" },
   { _id: "u-ezymna", name: "DJ Ezymna", login: "Ezymna", password: "Ezymna1234", email: "contact@ezymna.fr", role: "prestataire", providerId: "p-ezymna" },
@@ -240,8 +241,15 @@ let ticketTypes = [
     scope: "1-jour",
     day: null,
     price: 90,
-    quantityTotal: 3000,
-    quantityLeft: 2,
+    // Stock géré JOUR PAR JOUR : chaque journée du festival a son propre quota
+    // (quantityTotal = quota par jour, quantityLeftByDay = places restantes par jour)
+    quantityTotal: 750,
+    quantityLeftByDay: {
+      "2027-07-08": 2,
+      "2027-07-09": 540,
+      "2027-07-10": 0,
+      "2027-07-11": 310,
+    },
     description: tr(
       "Accès au festival pour la journée de votre choix.",
       "Festival access for the single day of your choice."
@@ -291,15 +299,26 @@ let ticketTypes = [
   },
 ];
 
-// day : date du pass 1 jour, null pour les pass 3 jours et VIP
-// qrCode : contenu encodé dans le QR code (à transformer en image côté front)
+// ---------- Commandes & Billets ----------
+// orderId relie chaque billet à une commande précise appartenant à un utilisateur (userId)
+let orders = [
+  { _id: "JF-2027-0001", orderNumber: "JF-2027-0001", userId: "u-lucas", holderName: "Lucas Frichet", holderEmail: "lucas.frichet@example.org", total: 180, status: "confirmed", createdAt: "2027-03-14T10:22:00+01:00" },
+  { _id: "JF-2027-0002", orderNumber: "JF-2027-0002", userId: "u-damien", holderName: "Damien Lugbull", holderEmail: "damien.lugbull@example.org", total: 120, status: "confirmed", createdAt: "2027-03-14T10:22:00+01:00" },
+  { _id: "JF-2027-0003", orderNumber: "JF-2027-0003", userId: "u-client", holderName: "Client 1", holderEmail: "client1@example.org", total: 180, status: "confirmed", createdAt: "2027-04-02T18:45:00+02:00" },
+  { _id: "JF-2027-0004", orderNumber: "JF-2027-0004", userId: "u-lucas", holderName: "Chloé Petit", holderEmail: "chloe.petit@example.org", total: 440, status: "confirmed", createdAt: "2027-04-20T09:05:00+02:00" },
+  { _id: "JF-2027-0005", orderNumber: "JF-2027-0005", userId: "u-damien", holderName: "Chloé Petit", holderEmail: "chloe.petit@example.org", total: 90, status: "confirmed", createdAt: "2027-04-20T09:05:00+02:00" },
+  { _id: "JF-2027-0006", orderNumber: "JF-2027-0006", userId: "u-client", holderName: "Bob Durand", holderEmail: "bob.durand@example.org", total: 180, status: "confirmed", createdAt: "2027-05-01T20:10:00+02:00" },
+];
+
+// day : date du pass 1 jour, null pour les pass multi-jours
+// code / qrCode : code unique (JF27-XXXX) encodé dans le QR code côté front
 let tickets = [
-  { _id: "t-0001", ticketTypeId: "tt-3jours", userId: "u-lucas", holderName: "Lucas Frichet", holderEmail: "lucas.frichet@example.org", day: null, qrCode: "LJF2027-PASS3J-0001-A7F3K9", purchaseDate: "2027-03-14T10:22:00+01:00", used: false },
-  { _id: "t-0002", ticketTypeId: "tt-2jours", userId: "u-damien", holderName: "Damien Lugbull", holderEmail: "damien.lugbull@example.org", day: ["2027-07-10", "2027-07-11"], qrCode: "LJF2027-VIP-0002-M2P8Q1", purchaseDate: "2027-03-14T10:22:00+01:00", used: false },
-  { _id: "t-0003", ticketTypeId: "tt-1jour", userId: "u-client", holderName: "client1", holderEmail: "client1@example.org", day: "2027-07-10", qrCode: "LJF2027-PASS1J-0003-X5D2L7", purchaseDate: "2027-04-02T18:45:00+02:00", used: false },
-  { _id: "t-0004", ticketTypeId: "tt-4jours", userId: "u-lucas", holderName: "Chloé Petit", holderEmail: "chloe.petit@example.org", day: "2027-07-09", qrCode: "LJF2027-PASS1J-0004-B9R4T6", purchaseDate: "2027-04-20T09:05:00+02:00", used: false },
-  { _id: "t-0005", ticketTypeId: "tt-1jour", userId: "u-damien", holderName: "Chloé Petit", holderEmail: "chloe.petit@example.org", day: "2027-07-11", qrCode: "LJF2027-PASS1J-0005-H1W8Z3", purchaseDate: "2027-04-20T09:05:00+02:00", used: false },
-  { _id: "t-0006", ticketTypeId: "tt-3jours", userId: "u-client", holderName: "Bob Durand", holderEmail: "bob.durand@example.org", day: null, qrCode: "LJF2027-PASS3J-0006-C6N2V5", purchaseDate: "2027-05-01T20:10:00+02:00", used: false },
+  { _id: "t-0001", orderId: "JF-2027-0001", ticketTypeId: "tt-3jours", userId: "u-lucas", holderName: "Lucas Frichet", holderEmail: "lucas.frichet@example.org", day: null, validDays: ["2027-07-09", "2027-07-10", "2027-07-11"], quantity: 1, unitPrice: 180, totalPrice: 180, code: "JF27-A7F3", qrCode: "JF27-A7F3", purchaseDate: "2027-03-14T10:22:00+01:00", used: false },
+  { _id: "t-0002", orderId: "JF-2027-0002", ticketTypeId: "tt-2jours", userId: "u-damien", holderName: "Damien Lugbull", holderEmail: "damien.lugbull@example.org", day: ["2027-07-09", "2027-07-10"], validDays: ["2027-07-09", "2027-07-10"], quantity: 1, unitPrice: 120, totalPrice: 120, code: "JF27-M2P8", qrCode: "JF27-M2P8", purchaseDate: "2027-03-14T10:22:00+01:00", used: false },
+  { _id: "t-0003", orderId: "JF-2027-0003", ticketTypeId: "tt-1jour", userId: "u-client", holderName: "Client 1", holderEmail: "client1@example.org", day: "2027-07-10", validDays: ["2027-07-10"], quantity: 2, unitPrice: 90, totalPrice: 180, code: "JF27-X5D2", qrCode: "JF27-X5D2", purchaseDate: "2027-04-02T18:45:00+02:00", used: false },
+  { _id: "t-0004", orderId: "JF-2027-0004", ticketTypeId: "tt-4jours", userId: "u-lucas", holderName: "Chloé Petit", holderEmail: "chloe.petit@example.org", day: null, validDays: ["2027-07-08", "2027-07-09", "2027-07-10", "2027-07-11"], quantity: 2, unitPrice: 220, totalPrice: 440, code: "JF27-B9R4", qrCode: "JF27-B9R4", purchaseDate: "2027-04-20T09:05:00+02:00", used: false },
+  { _id: "t-0005", orderId: "JF-2027-0005", ticketTypeId: "tt-1jour", userId: "u-damien", holderName: "Chloé Petit", holderEmail: "chloe.petit@example.org", day: "2027-07-11", validDays: ["2027-07-11"], quantity: 1, unitPrice: 90, totalPrice: 90, code: "JF27-H1W8", qrCode: "JF27-H1W8", purchaseDate: "2027-04-20T09:05:00+02:00", used: false },
+  { _id: "t-0006", orderId: "JF-2027-0006", ticketTypeId: "tt-3jours", userId: "u-client", holderName: "Bob Durand", holderEmail: "bob.durand@example.org", day: null, validDays: ["2027-07-09", "2027-07-10", "2027-07-11"], quantity: 1, unitPrice: 180, totalPrice: 180, code: "JF27-C6N2", qrCode: "JF27-C6N2", purchaseDate: "2027-05-01T20:10:00+02:00", used: false },
 ];
 
 // ---------- Réservation de repas ----------
@@ -331,14 +350,15 @@ let mealReservations = [
 // ---------- Boutique merch ----------
 // category : "t-shirt" | "affiche" | "goodies"
 let merchItems = [
-  { _id: "mi-tshirt-noir", name: tr("T-shirt Java Festival noir", "Java Festival Black T-shirt"), category: "t-shirt", description: tr("T-shirt 100 % coton bio, logo du festival.", "100% organic cotton t-shirt, official festival logo."), price: 25, image: "img/merch/tshirt-noir.jpg", sizes: ["S", "M", "L", "XL"], colors: ["noir"], stock: 120 },
-  { _id: "mi-tshirt-blanc", name: tr("T-shirt Java Festival blanc", "Java Festival White T-shirt"), category: "t-shirt", description: tr("T-shirt 100 % coton bio, impression dos line-up.", "100% organic cotton t-shirt, lineup print on the back."), price: 25, image: "img/merch/tshirt-blanc.jpg", sizes: ["S", "M", "L", "XL"], colors: ["blanc"], stock: 80 },
-  { _id: "mi-affiche", name: tr("Affiche officielle 2027", "Official 2027 Poster"), category: "affiche", description: tr("Affiche A2 sur papier épais, tirage limité.", "A2 poster on heavyweight paper, limited edition."), price: 12, image: "img/merch/affiche-2027.jpg", sizes: [], colors: [], stock: 150 },
-  { _id: "mi-totebag", name: tr("Tote bag Java", "Java Tote Bag"), category: "goodies", description: tr("Sac en toile résistant.", "Durable canvas tote bag."), price: 9, image: "img/merch/totebag.jpg", sizes: [], colors: ["écru", "noir"], stock: 200 },
-  { _id: "mi-gourde", name: tr("Gourde Java 50 cl", "Java 50 cl Water Bottle"), category: "goodies", description: tr("Gourde réutilisable inox, sans plastique.", "Stainless steel reusable water bottle, plastic-free."), price: 15, image: "img/merch/gourde.jpg", sizes: [], colors: ["argent"], stock: 60 },
-  { _id: "mi-bouchons", name: tr("Bouchons d'oreilles festival", "Festival Earplugs"), category: "goodies", description: tr("Protections auditives réutilisables avec étui.", "Reusable hearing protection with carry case."), price: 6, image: "img/merch/bouchons.jpg", sizes: [], colors: [], stock: 0 },
+  { _id: "mi-tshirt-noir", name: tr("T-shirt Java Festival noir", "Java Festival Black T-shirt"), category: "t-shirt", description: tr("T-shirt 100 % coton bio, logo du festival.", "100% organic cotton t-shirt, official festival logo."), price: 25, image: "img/merch/tshirt-noir.jpg", variants: [{ size: "S", color: "noir", stock: 20 }, { size: "M", color: "noir", stock: 45 }, { size: "L", color: "noir", stock: 40 }, { size: "XL", color: "noir", stock: 15 }] },
+  { _id: "mi-tshirt-blanc", name: tr("T-shirt Java Festival blanc", "Java Festival White T-shirt"), category: "t-shirt", description: tr("T-shirt 100 % coton bio, impression dos line-up.", "100% organic cotton t-shirt, lineup print on the back."), price: 25, image: "img/merch/tshirt-blanc.jpg", variants: [{ size: "S", color: "blanc", stock: 0 }, { size: "M", color: "blanc", stock: 30 }, { size: "L", color: "blanc", stock: 35 }, { size: "XL", color: "blanc", stock: 15 }] },
+  { _id: "mi-affiche", name: tr("Affiche officielle 2027", "Official 2027 Poster"), category: "affiche", description: tr("Affiche A2 sur papier épais, tirage limité.", "A2 poster on heavyweight paper, limited edition."), price: 12, image: "img/merch/affiche-2027.jpg", variants: [{ size: null, color: null, stock: 150 }] },
+  { _id: "mi-totebag", name: tr("Tote bag Java", "Java Tote Bag"), category: "goodies", description: tr("Sac en toile résistant.", "Durable canvas tote bag."), price: 9, image: "img/merch/totebag.jpg", variants: [{ size: null, color: "écru", stock: 120 }, { size: null, color: "noir", stock: 80 }] },
+  { _id: "mi-gourde", name: tr("Gourde Java 50 cl", "Java 50 cl Water Bottle"), category: "goodies", description: tr("Gourde réutilisable inox, sans plastique.", "Stainless steel reusable water bottle, plastic-free."), price: 15, image: "img/merch/gourde.jpg", variants: [{ size: null, color: "argent", stock: 60 }] },
+  { _id: "mi-bouchons", name: tr("Bouchons d'oreilles festival", "Festival Earplugs"), category: "goodies", description: tr("Protections auditives réutilisables avec étui.", "Reusable hearing protection with carry case."), price: 6, image: "img/merch/bouchons.jpg", variants: [{ size: null, color: null, stock: 0 }] },
 ];
 
+// variants : un stock PAR combinaison taille / couleur (null = pas de choix pour cet article)
 // status : "precommandee" | "retiree" | "annulee"  (retrait sur place)
 let merchOrders = [
   { _id: "mo-1", userId: "u-lucas", items: [{ itemId: "mi-tshirt-noir", size: "M", color: "noir", quantity: 1, unitPrice: 25 }, { itemId: "mi-affiche", size: null, color: null, quantity: 2, unitPrice: 12 }], total: 49, status: "precommandee", date: "2027-05-10T21:03:00+02:00" },
@@ -419,6 +439,7 @@ export {
   providers,
   performances,
   ticketTypes,
+  orders,
   tickets,
   meals,
   mealSlots,

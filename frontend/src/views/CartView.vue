@@ -105,9 +105,41 @@ function formatDay(iso) {
                 <span v-if="line.options?.day" class="ct-card-day">
                   ({{ formatDay(line.options.day) }})
                 </span>
+                <div v-if="line.options?.size || line.options?.color" class="ct-card-options">
+                  <span v-if="line.options.size" class="ct-card-day">{{ line.options.size }}</span>
+                  <span v-if="line.options.color" class="ct-card-day">
+                    {{ t('merch.colors.' + line.options.color) }}
+                  </span>
+                </div>
                 <div class="ct-card-calc">
                   {{ line.quantity }} × {{ line.unitPrice }} €
                 </div>
+
+                <!-- Gestion de la quantité -->
+                <div class="ct-stepper" role="group" :aria-label="t('cart.qtyAria')">
+                  <button
+                    type="button"
+                    class="ct-stepper-btn"
+                    :disabled="line.quantity <= 1"
+                    :aria-label="t('cart.decreaseAria')"
+                    @click="cart.decreaseLine(index)"
+                  >
+                    −
+                  </button>
+                  <span class="ct-stepper-count" aria-live="polite">{{ line.quantity }}</span>
+                  <button
+                    type="button"
+                    class="ct-stepper-btn"
+                    :disabled="line.quantity >= cart.maxForLine(line)"
+                    :aria-label="t('cart.increaseAria')"
+                    @click="cart.increaseLine(index)"
+                  >
+                    +
+                  </button>
+                </div>
+                <small v-if="line.quantity >= cart.maxForLine(line)" class="ct-stock-max">
+                  {{ t('cart.maxReached') }}
+                </small>
               </div>
             </div>
 
@@ -489,6 +521,11 @@ function formatDay(iso) {
   letter-spacing: -.4px;
   color: #20172b;
 }
+.ct-card-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .ct-card-day {
   display: inline-block;
   margin-top: 2px;
@@ -511,6 +548,49 @@ function formatDay(iso) {
   display: flex;
   align-items: center;
   gap: 22px;
+}
+
+/* Sélecteur de quantité (style minimal, à adapter par la personne en charge du design) */
+.ct-stepper {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 10px;
+  border: 1px solid #dfcebf;
+  border-radius: 6px;
+  background: #fffaf4;
+  overflow: hidden;
+}
+.ct-stepper-btn {
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #20172b;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.ct-stepper-btn:hover:not(:disabled) {
+  background: #f4e8dc;
+  color: #ed6b4b;
+}
+.ct-stepper-btn:disabled {
+  color: #c7b8ad;
+  cursor: not-allowed;
+}
+.ct-stepper-count {
+  min-width: 28px;
+  text-align: center;
+  font: 700 13px 'Space Grotesk', sans-serif;
+  color: #20172b;
+  padding: 0 4px;
+}
+.ct-stock-max {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #b4532f;
 }
 .ct-card-subtotal {
   text-align: right;
