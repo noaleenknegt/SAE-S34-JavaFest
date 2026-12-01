@@ -1,0 +1,69 @@
+boutique
+GET /api/boutique/articles //récupérer tous les articles
+POST /api/boutique/articles/add //ajouter un article
+PATCH /api/boutique/articles/edit/:id?champs=A_COMPLÉTER //modifier un article
+DELETE /api/boutique/articles/:id //supprimer un article
+
+
+authentification
+GET /api/auth/login //se connecter
+POST /api/auth/create //créer un compte
+PATCH /api/auth/edit/:id //modifier un compte
+GET /api/auth/logout //se déconnecter
+GET /api/auth/profil //voir son profil
+
+billeterie
+GET /api/billeterie/billets //récupérer tous les billets
+POST /api/billeterie/billets/add //ajouter un billet
+PATCH /api/billeterie/billets/edit/:id?champs=A_COMPLÉTER //modifier un billet
+DELETE /api/billeterie/billets/:id //supprimer un billet
+
+
+restauration
+GET /api/restauration/repas //récupérer tous les repas
+POST /api/restauration/repas/add //ajouter un repas
+PATCH /api/restauration/repas/edit/:id?champs=A_COMPLÉTER //modifier un repas
+DELETE /api/restauration/repas/:id //supprimer un repas
+
+
+plan
+GET /api/plan //récupérer les points du plan
+POST /api/plan/add //ajouter un élément au plan
+PATCH /api/plan/edit/:id?champs=A_COMPLETER //modifier un élément du plan
+DELETE /api/plan/delete/:id //supprimer un élément du plan
+
+
+contacter
+POST /api/contacter //envoyer un message
+
+
+panier
+GET /api/panier //récupérer le panier
+POST /api/panier/add/:id?champs=quantite //ajouter un élément au panier
+PATCH /api/panier/edit/:id //modifier un élément du panier
+DELETE /api/panier/delete/:id //supprimer un élément du panier
+
+
+artistes
+GET /api/artistes //voir tous les artistes
+POST /api/artistes/add //ajouter un artiste
+PATCH /api/artistes/edit/:id?champs=À_COMPLÉTER //modifier un artiste
+DELETE /api/artistes/delete/:id //supprimer un artiste
+
+GET /api/artistes/:id/livre-or //voir son livre d'or
+POST /api/artistes/:id/livre-or //ajouter un élément au livre d'or de l'artiste
+
+GET /api/artistes/:id/planning //obtenir le planning de l'artiste
+
+
+commandes
+GET /api/commandes //voir toutes les commandes (admin), toutes ses commandes (user)
+POST /api/commandes //ajouter une commande
+PATCH /api/commandes/edit/:id?champs=À_COMPLÉTER //modifier une commande
+DELETE /api/commandes/delete/:id //supprimer une commande
+
+
+notifications
+GET /api/notifications //voir toutes les notifications
+PATCH /api/notifications/:id?champs=À_COMPLÉTER //modifier une notification
+
