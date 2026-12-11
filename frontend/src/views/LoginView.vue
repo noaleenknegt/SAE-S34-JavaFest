@@ -40,7 +40,7 @@ const explicitRedirect = computed(() => {
 function defaultRouteForRole(role) {
   if (role === 'prestataire') return '/espace-prestataire'
   if (role === 'admin') return '/'
-  return '/mon-billet'
+  return '/mon-espace'
 }
 
 const isRedirectFromCheckout = computed(() => explicitRedirect.value.startsWith('/paiement'))
