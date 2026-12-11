@@ -446,7 +446,7 @@
     },
     "standSection": {
       "eyebrow": "INFORMATIONS DU STAND",
-      "title": "Fiche & configuration",
+      "title": "Profil & configuration",
       "descriptionLabel": "Présentation publique",
       "websiteLabel": "Site web",
       "emailLabel": "E-mail de contact",
