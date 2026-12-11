@@ -67,3 +67,10 @@ notifications
 GET /api/notifications //voir toutes les notifications
 PATCH /api/notifications/:id?champs=À_COMPLÉTER //modifier une notification
 
+
+prestataires
+GET /api/prestataires/:id/espace //consulter les informations et demandes de son stand
+GET /api/prestataires/:id/stand //consulter les informations de son stand
+GET /api/prestataires/:id/demandes //consulter les demandes associées à son stand
+PATCH /api/prestataires/:id/demandes/contact/:messageId //marquer un message de contact comme lu ou non lu
+

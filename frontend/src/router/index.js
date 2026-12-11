@@ -29,6 +29,12 @@ const router = createRouter({
       component: () => import('@/views/MyTicketView.vue'),
       meta: { requiresAuth: true },
     },
+    {
+      path: '/espace-prestataire',
+      name: 'espace-prestataire',
+      component: () => import('@/views/ProviderSpaceView.vue'),
+      meta: { requiresAuth: true, requiresRole: 'prestataire' },
+    },
     { path: '/contact', name: 'contact', component: () => import('@/views/ContactView.vue') },
   ],
 })
@@ -42,6 +48,9 @@ router.beforeEach((to) => {
       name: 'login',
       query: { redirect: to.fullPath },
     }
+  }
+  if (to.meta.requiresRole && auth.user?.role !== to.meta.requiresRole) {
+    return { name: 'home' }
   }
   return true
 })

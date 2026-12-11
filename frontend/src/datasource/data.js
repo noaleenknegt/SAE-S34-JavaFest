@@ -371,7 +371,7 @@ let merchOrders = [
 let guestbookMessages = [
   { _id: "gb-1", artistId: "p-saucegod", pseudo: "RockFan25", message: "Hâte de vous revoir sur scène, votre dernier concert était incroyable !", date: "2027-05-02T19:12:00+02:00" },
   { _id: "gb-2", artistId: "p-saucegod", pseudo: "Lucas", message: "Jouez Tempête en ouverture s'il vous plaît !", date: "2027-05-04T08:40:00+02:00" },
-  { _id: "gb-3", artistId: "p-", pseudo: "Bob", message: "Le set de l'an dernier était dingue, vivement vendredi soir.", date: "2027-05-06T23:01:00+02:00" },
+  { _id: "gb-3", artistId: "p-ezymna", pseudo: "Bob", message: "Le set de l'an dernier était dingue, vivement vendredi soir.", date: "2027-05-06T23:01:00+02:00" },
   { _id: "gb-4", artistId: "p-maya", pseudo: "Chloé", message: "Votre voix est magnifique, on a hâte de vous écouter en live.", date: "2027-05-08T16:25:00+02:00" },
   { _id: "gb-5", artistId: "p-brass", pseudo: "FunkyFred", message: "Des cuivres, du groove et du soleil : le combo parfait !", date: "2027-05-09T12:00:00+02:00" },
 ];

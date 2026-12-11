@@ -13,7 +13,8 @@
     "cartLabel": "Panier",
     "langAria": "Choisir la langue",
     "contact": "Nous contacter",
-    "food": "Restauration"
+    "food": "Restauration",
+    "providerSpace": "Espace prestataire"
   },
   "home": {
     "eyebrow": "L'ÉTÉ A SON RENDEZ-VOUS",
@@ -208,6 +209,7 @@
     "connectedTitle": "Bonjour, {name}",
     "connectedSubtitle": "Tu es connecté avec l'identifiant {login} (rôle : {role}).",
     "goToTickets": "Consulter mes billets",
+    "goToProviderSpace": "Accéder à mon espace prestataire",
     "resumeCheckout": "Reprendre le paiement ({count})",
     "logoutBtn": "Se déconnecter",
     "checkoutRedirectTitle": "Connecte-toi pour finaliser ta commande",
@@ -226,6 +228,8 @@
     "demoHasTickets": "Possède des billets de démo",
     "demoNoTickets": "Aucun billet (état vide)",
     "demoUseBtn": "Utiliser",
+    "demoProvidersTitle": "Comptes prestataires de démo",
+    "demoProvidersDesc": "Teste l'espace stand selon le type de prestataire :",
     "backHome": "← Accueil",
     "errors": {
       "identifierRequired": "Saisis ton identifiant ou ton adresse e-mail.",
@@ -354,6 +358,127 @@
       "arachide": "Arachide",
       "soja": "Soja",
       "poisson": "Poisson"
+    }
+  },
+  "providerSpace": {
+    "eyebrow": "ÉDITION {year} · ESPACE PRESTATAIRE",
+    "title": "Mon stand :",
+    "accountMeta": "Compte connecté : {login} · {email}",
+    "logoutBtn": "Se déconnecter",
+    "loading": "Chargement des informations et demandes de ton stand…",
+    "retry": "Réessayer",
+    "errorTitle": "Impossible de charger ton espace prestataire",
+    "errorDesc": "Une erreur est survenue lors de la récupération des données de ton stand.",
+    "forbiddenTitle": "Accès réservé aux prestataires",
+    "forbiddenDesc": "Cet espace est strictement dédié aux comptes prestataires du festival.",
+    "backHome": "← Retour à l'accueil",
+    "types": {
+      "artiste": "Artiste / Scène",
+      "restauration": "Restauration",
+      "marchand": "Stand marchand",
+      "partenaire": "Partenaire"
+    },
+    "kpi": {
+      "services": "Services actifs",
+      "totalRequests": "Demandes associées",
+      "unreadMessages": "Messages non lus",
+      "area": "Surface attribuée",
+      "slots": "Créneaux scène",
+      "footfall": "Passages relevés"
+    },
+    "standSection": {
+      "eyebrow": "INFORMATIONS DU STAND",
+      "title": "Fiche & configuration",
+      "descriptionLabel": "Présentation publique",
+      "websiteLabel": "Site web",
+      "emailLabel": "E-mail de contact",
+      "servicesLabel": "Services activés",
+      "noServices": "Aucun service web activé pour le moment.",
+      "serviceNames": {
+        "planning": "Planning de passage",
+        "livre-or": "Livre d'or",
+        "reservation-repas": "Réservation de repas",
+        "comptage": "Comptage visiteurs",
+        "contact": "Formulaire de contact",
+        "boutique": "Boutique & précommandes"
+      }
+    },
+    "locationSection": {
+      "eyebrow": "EMPLACEMENT & LOGISTIQUE",
+      "title": "Terrain & besoins déclarés",
+      "assignedTitle": "Emplacement attribué",
+      "zoneType": "Type de zone",
+      "zoneTypes": {
+        "scene": "Scène",
+        "restauration": "Restauration",
+        "marchand": "Zone marchande",
+        "partenaire": "Espace partenaire",
+        "bar": "Bar / Buvette",
+        "technique": "Zone technique"
+      },
+      "areaValue": "{area} m²",
+      "areaLabel": "Surface",
+      "waterLabel": "Point d'eau",
+      "electricityLabel": "Alimentation électrique",
+      "coordsLabel": "Repère plan SVG",
+      "coordsValue": "x: {x}, y: {y} ({w}×{h})",
+      "yes": "Disponible",
+      "no": "Non raccordé",
+      "noStandTitle": "Prestation sur scène (sans stand fixe)",
+      "noStandDesc": "En tant qu'artiste programmé, ton espace est rattaché aux scènes du festival ci-dessous.",
+      "performancesTitle": "Créneaux de passage",
+      "noPerformances": "Aucun créneau de passage programmé pour l'instant.",
+      "needsTitle": "Besoins logistiques déclarés",
+      "noNeeds": "Aucun besoin logistique particulier renseigné.",
+      "needs": {
+        "water": "Accès à l'eau",
+        "electricity": "Raccordement électrique",
+        "minAreaM2": "Surface minimale : {value} m²",
+        "gabarit": "Gabarit : {value}",
+        "wasteNearby": "Tri / déchets à proximité",
+        "tables": "Tables d'exposition",
+        "nearStages": "Proximité des scènes",
+        "stage": "Équipement scène",
+        "sound": "Sonorisation",
+        "backstage": "Accès loges / backstage",
+        "visible": "Emplacement haute visibilité"
+      },
+      "booleanYes": "requis",
+      "booleanNo": "non requis"
+    },
+    "requestsSection": {
+      "eyebrow": "DEMANDES & ACTIVITÉ DU STAND",
+      "title": "Suivi des demandes associées",
+      "subtitle": "Uniquement les demandes adressées à ton stand, mises à jour en temps réel.",
+      "tabs": {
+        "all": "Toutes ({count})",
+        "contact": "Messages contact ({count})",
+        "meals": "Réservations repas ({count})",
+        "merch": "Commandes merch ({count})",
+        "guestbook": "Livre d'or ({count})"
+      },
+      "contactTitle": "Messages de contact",
+      "mealsTitle": "Réservations de repas",
+      "merchTitle": "Précommandes boutique",
+      "guestbookTitle": "Messages du livre d'or",
+      "fromLabel": "De",
+      "slotLabel": "Créneau",
+      "itemsLabel": "Détail",
+      "totalLabel": "Total",
+      "quantityShort": "×{qty}",
+      "markRead": "Marquer comme lu",
+      "markUnread": "Marquer non lu",
+      "status": {
+        "read": "Lu",
+        "unread": "Non lu",
+        "confirmee": "Confirmée",
+        "precommandee": "Précommandée",
+        "retiree": "Retirée",
+        "annulee": "Annulée"
+      },
+      "emptyAllTitle": "Aucune demande reçue pour ce stand",
+      "emptyAllDesc": "Dès qu'un festivalier enverra un message, une réservation ou une commande pour ton stand, elle apparaîtra ici.",
+      "emptyCategory": "Aucune demande dans cette catégorie pour ton stand."
     }
   }
 }

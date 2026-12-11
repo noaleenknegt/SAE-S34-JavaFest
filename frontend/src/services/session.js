@@ -51,3 +51,22 @@ export function requireAuthenticatedUser(expectedUserId = null) {
   }
   return session
 }
+
+/**
+ * Contrôle centralisé d'accès prestataire côté front (S3).
+ * Vérifie que la session active appartient au rôle "prestataire" et correspond
+ * au prestataire ciblé (aucune fuite entre stands, et accès interdit aux admins).
+ */
+export function requireProviderUser(expectedProviderId = null) {
+  const session = getSession()
+  if (!session) {
+    throw new ServiceError('UNAUTHORIZED', 'Authentication required.', 401)
+  }
+  if (session.user.role !== 'prestataire' || !session.user.providerId) {
+    throw new ServiceError('FORBIDDEN', 'Provider role required.', 403)
+  }
+  if (expectedProviderId !== null && session.user.providerId !== expectedProviderId) {
+    throw new ServiceError('FORBIDDEN', 'Access denied for this provider.', 403)
+  }
+  return session
+}

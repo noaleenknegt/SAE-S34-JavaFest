@@ -13,7 +13,8 @@
     "cartLabel": "Cart",
     "langAria": "Select language",
     "contact": "Contact us",
-    "food": "Food"
+    "food": "Food",
+    "providerSpace": "Provider Space"
   },
   "home": {
     "eyebrow": "SUMMER HAS ITS RENDEZVOUS",
@@ -208,6 +209,7 @@
     "connectedTitle": "Hello, {name}",
     "connectedSubtitle": "You are signed in as {login} (role: {role}).",
     "goToTickets": "View my tickets",
+    "goToProviderSpace": "Go to my provider space",
     "resumeCheckout": "Resume checkout ({count})",
     "logoutBtn": "Sign out",
     "checkoutRedirectTitle": "Sign in to complete your order",
@@ -226,6 +228,8 @@
     "demoHasTickets": "Has demo tickets",
     "demoNoTickets": "No tickets (empty state)",
     "demoUseBtn": "Use",
+    "demoProvidersTitle": "Demo provider accounts",
+    "demoProvidersDesc": "Test the stand space by provider type:",
     "backHome": "← Home",
     "errors": {
       "identifierRequired": "Please enter your username or email address.",
@@ -354,6 +358,127 @@
       "arachide": "Peanut",
       "soja": "Soy",
       "poisson": "Fish"
+    }
+  },
+  "providerSpace": {
+    "eyebrow": "{year} EDITION · PROVIDER SPACE",
+    "title": "My stand:",
+    "accountMeta": "Signed in as: {login} · {email}",
+    "logoutBtn": "Sign out",
+    "loading": "Loading your stand details and requests…",
+    "retry": "Try again",
+    "errorTitle": "Unable to load your provider space",
+    "errorDesc": "Something went wrong while retrieving your stand information.",
+    "forbiddenTitle": "Access restricted to providers",
+    "forbiddenDesc": "This space is strictly reserved for festival provider accounts.",
+    "backHome": "← Back to home",
+    "types": {
+      "artiste": "Artist / Stage",
+      "restauration": "Food Stand",
+      "marchand": "Merch Stand",
+      "partenaire": "Partner"
+    },
+    "kpi": {
+      "services": "Active services",
+      "totalRequests": "Associated requests",
+      "unreadMessages": "Unread messages",
+      "area": "Assigned area",
+      "slots": "Stage slots",
+      "footfall": "Recorded footfall"
+    },
+    "standSection": {
+      "eyebrow": "STAND INFORMATION",
+      "title": "Profile & configuration",
+      "descriptionLabel": "Public description",
+      "websiteLabel": "Website",
+      "emailLabel": "Contact email",
+      "servicesLabel": "Enabled services",
+      "noServices": "No web service enabled yet.",
+      "serviceNames": {
+        "planning": "Stage schedule",
+        "livre-or": "Guestbook",
+        "reservation-repas": "Meal reservation",
+        "comptage": "Visitor counter",
+        "contact": "Contact form",
+        "boutique": "Shop & pre-orders"
+      }
+    },
+    "locationSection": {
+      "eyebrow": "LOCATION & LOGISTICS",
+      "title": "Site spot & declared needs",
+      "assignedTitle": "Assigned location",
+      "zoneType": "Zone type",
+      "zoneTypes": {
+        "scene": "Stage",
+        "restauration": "Food court",
+        "marchand": "Market area",
+        "partenaire": "Partner area",
+        "bar": "Bar",
+        "technique": "Technical area"
+      },
+      "areaValue": "{area} m²",
+      "areaLabel": "Area",
+      "waterLabel": "Water supply",
+      "electricityLabel": "Power supply",
+      "coordsLabel": "SVG map coordinates",
+      "coordsValue": "x: {x}, y: {y} ({w}×{h})",
+      "yes": "Available",
+      "no": "Not connected",
+      "noStandTitle": "Stage performance (no fixed booth)",
+      "noStandDesc": "As a scheduled artist, your space is linked to the festival stage slots below.",
+      "performancesTitle": "Stage schedule",
+      "noPerformances": "No stage slot scheduled yet.",
+      "needsTitle": "Declared logistical needs",
+      "noNeeds": "No specific logistical needs declared.",
+      "needs": {
+        "water": "Water access",
+        "electricity": "Power connection",
+        "minAreaM2": "Minimum area: {value} m²",
+        "gabarit": "Format: {value}",
+        "wasteNearby": "Nearby waste sorting",
+        "tables": "Display tables",
+        "nearStages": "Near stages",
+        "stage": "Stage equipment",
+        "sound": "Sound system",
+        "backstage": "Backstage access",
+        "visible": "High-visibility spot"
+      },
+      "booleanYes": "required",
+      "booleanNo": "not required"
+    },
+    "requestsSection": {
+      "eyebrow": "STAND REQUESTS & ACTIVITY",
+      "title": "Associated requests tracker",
+      "subtitle": "Strictly scoped to requests addressed to your stand.",
+      "tabs": {
+        "all": "All ({count})",
+        "contact": "Contact messages ({count})",
+        "meals": "Meal reservations ({count})",
+        "merch": "Merch orders ({count})",
+        "guestbook": "Guestbook ({count})"
+      },
+      "contactTitle": "Contact messages",
+      "mealsTitle": "Meal reservations",
+      "merchTitle": "Shop pre-orders",
+      "guestbookTitle": "Guestbook messages",
+      "fromLabel": "From",
+      "slotLabel": "Time slot",
+      "itemsLabel": "Details",
+      "totalLabel": "Total",
+      "quantityShort": "×{qty}",
+      "markRead": "Mark as read",
+      "markUnread": "Mark as unread",
+      "status": {
+        "read": "Read",
+        "unread": "Unread",
+        "confirmee": "Confirmed",
+        "precommandee": "Pre-ordered",
+        "retiree": "Picked up",
+        "annulee": "Cancelled"
+      },
+      "emptyAllTitle": "No requests received for this stand yet",
+      "emptyAllDesc": "Whenever a festivalgoer sends a message, reservation, or order for your stand, it will appear here.",
+      "emptyCategory": "No requests in this category for your stand."
     }
   }
 }

@@ -4,13 +4,14 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth.js'
 import { useCartStore } from '@/stores/cart.js'
+import { localize } from '@/i18n'
 import { users } from '@/datasource/data.js'
 
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
 const cart = useCartStore()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const form = reactive({
   login: '',
@@ -28,16 +29,24 @@ const showPassword = ref(false)
 const loginInputRef = ref(null)
 const passwordInputRef = ref(null)
 
-const safeRedirectTarget = computed(() => {
+const explicitRedirect = computed(() => {
   const raw = route.query.redirect
   if (typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//')) {
     return raw
   }
-  return '/mon-billet'
+  return ''
 })
 
-const isRedirectFromCheckout = computed(() => safeRedirectTarget.value.startsWith('/paiement'))
+function defaultRouteForRole(role) {
+  if (role === 'prestataire') return '/espace-prestataire'
+  if (role === 'admin') return '/'
+  return '/mon-billet'
+}
+
+const isRedirectFromCheckout = computed(() => explicitRedirect.value.startsWith('/paiement'))
 const hasRedirectPrompt = computed(() => typeof route.query.redirect === 'string' && route.query.redirect.length > 0)
+
+const DEMO_PROVIDER_IDS = ['u-camionbleu', 'u-merch', 'u-saucegod', 'u-radio', 'u-atelier']
 
 const demoPublicAccounts = computed(() =>
   users
@@ -48,6 +57,18 @@ const demoPublicAccounts = computed(() =>
       login: u.login,
       password: u.password,
       hasTicketsHint: u._id !== 'u-emma',
+    }))
+)
+
+const demoProviderAccounts = computed(() =>
+  users
+    .filter((u) => u.role === 'prestataire' && DEMO_PROVIDER_IDS.includes(u._id))
+    .map((u) => ({
+      _id: u._id,
+      name: localize(u.name, locale.value),
+      login: u.login,
+      password: u.password,
+      providerId: u.providerId,
     }))
 )
 
@@ -98,11 +119,12 @@ async function onSubmit() {
 
   submitting.value = true
   try {
-    await auth.login({
+    const session = await auth.login({
       login: form.login.trim(),
       password: form.password,
     })
-    await router.push(safeRedirectTarget.value)
+    const target = explicitRedirect.value || defaultRouteForRole(session.user?.role)
+    await router.push(target)
   } catch {
     authError.value = t('login.errors.invalidCredentials')
   } finally {
@@ -137,7 +159,14 @@ async function handleLogout() {
           </p>
 
           <div class="lg-connected-actions">
-            <RouterLink to="/mon-billet" class="lg-btn-primary">
+            <RouterLink
+              v-if="auth.user?.role === 'prestataire'"
+              to="/espace-prestataire"
+              class="lg-btn-primary"
+            >
+              {{ t('login.goToProviderSpace') }} <span aria-hidden="true">↗</span>
+            </RouterLink>
+            <RouterLink v-else to="/mon-billet" class="lg-btn-primary">
               {{ t('login.goToTickets') }} <span aria-hidden="true">↗</span>
             </RouterLink>
             <RouterLink v-if="cart.count > 0" to="/paiement" class="lg-btn-accent">
@@ -258,6 +287,27 @@ async function handleLogout() {
                   <span class="lg-demo-tag">
                     {{ acc.hasTicketsHint ? t('login.demoHasTickets') : t('login.demoNoTickets') }}
                   </span>
+                </div>
+                <button
+                  type="button"
+                  class="lg-demo-fill"
+                  @click="fillDemoAccount(acc)"
+                >
+                  {{ t('login.demoUseBtn') }}
+                </button>
+              </li>
+            </ul>
+          </aside>
+
+          <!-- Prestataires de démonstration (S3) -->
+          <aside class="lg-demo-box" :aria-label="t('login.demoProvidersTitle')">
+            <p class="lg-demo-title">{{ t('login.demoProvidersTitle') }}</p>
+            <p class="lg-demo-desc">{{ t('login.demoProvidersDesc') }}</p>
+            <ul class="lg-demo-list">
+              <li v-for="acc in demoProviderAccounts" :key="acc._id" class="lg-demo-item">
+                <div class="lg-demo-info">
+                  <strong>{{ acc.name }}</strong>
+                  <code>{{ acc.login }} / {{ acc.password }}</code>
                 </div>
                 <button
                   type="button"
