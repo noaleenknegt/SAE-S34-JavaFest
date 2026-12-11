@@ -1,6 +1,6 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import { ticketTypes, merchItems } from '@/datasource/data.js'
+import { ticketTypes, merchItems, mealSlots } from '@/datasource/data.js'
 
 // Stock total disponible pour un article (sans tenir compte du panier).
 // - Pass 1 jour : le stock est géré JOUR PAR JOUR (quantityLeftByDay)
@@ -23,6 +23,11 @@ function stockOf(type, itemId, options = {}) {
     )
     return variant ? variant.stock : 0
   }
+  if (type === 'meal') {
+    // Repas : le stock est le nombre de couverts restants sur le créneau de retrait choisi
+    const slot = mealSlots.find((s) => s._id === options.slotId)
+    return slot ? slot.seatsLeft : 0
+  }
   return 0
 }
 
@@ -33,6 +38,12 @@ export const useCartStore = defineStore('cart', () => {
   // Les options servent de filtre : { day } pour un pass 1 jour, { size, color } pour le merch.
   // Sans options, on compte toutes les lignes de l'article.
   function quantityInCart(type, itemId, options = {}) {
+    // Repas : un créneau a un nombre de couverts commun à TOUS les plats du créneau
+    if (type === 'meal' && options.slotId) {
+      return lines.value
+        .filter((l) => l.type === 'meal' && l.options?.slotId === options.slotId)
+        .reduce((sum, l) => sum + l.quantity, 0)
+    }
     return lines.value
       .filter(
         (l) =>

@@ -3,17 +3,20 @@ import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth.js'
-import { getTicketsForUser, getTicketByOrder } from '@/services/orders.js'
+import { getTicketsForUser, getTicketByOrder, getMealPickupsForUser } from '@/services/orders.js'
 import TicketCard from '@/components/TicketCard.vue'
-import { festival } from '@/datasource/data.js'
+import { festival, providers, locations } from '@/datasource/data.js'
+import { localize } from '@/i18n'
+import { formatCalendarDay, formatPrice } from '@/utils/formatters.js'
 
 const route = useRoute()
 const auth = useAuthStore()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const loading = ref(false)
 const errorState = ref('') // '' | 'access_denied' | 'generic'
 const tickets = ref([])
+const mealPickups = ref([])
 const currentOrder = ref(null)
 const printingTicketId = ref(null)
 
@@ -24,10 +27,12 @@ const requestedOrderId = computed(() => {
 
 const isNewPurchase = computed(() => route.query.new === '1')
 const isMerchOnlyOrder = computed(() => route.query.merchOnly === '1')
+const isMealOrder = computed(() => route.query.meal === '1')
 
 async function loadTickets() {
   if (!auth.isAuthenticated || !auth.user?._id) {
     tickets.value = []
+    mealPickups.value = []
     currentOrder.value = null
     return
   }
@@ -44,8 +49,10 @@ async function loadTickets() {
     } else {
       tickets.value = await getTicketsForUser(auth.user._id)
     }
+    mealPickups.value = await getMealPickupsForUser(auth.user._id, requestedOrderId.value)
   } catch (err) {
     tickets.value = []
+    mealPickups.value = []
     currentOrder.value = null
     if (err?.code === 'TICKET_NOT_FOUND' || err?.code === 'FORBIDDEN') {
       errorState.value = 'access_denied'
@@ -55,6 +62,25 @@ async function loadTickets() {
   } finally {
     loading.value = false
   }
+}
+
+function pickupStand(pickup) {
+  const provider = providers.find((p) => p._id === pickup.providerId)
+  return provider ? localize(provider.name, locale.value) : ''
+}
+
+function pickupPlace(pickup) {
+  const provider = providers.find((p) => p._id === pickup.providerId)
+  const place = locations.find((l) => l._id === provider?.locationId)
+  return place ? localize(place.name, locale.value) : ''
+}
+
+function pickupDay(pickup) {
+  return formatCalendarDay(pickup.start.slice(0, 10), locale.value)
+}
+
+function pickupTime(pickup) {
+  return `${pickup.start.slice(11, 16)} – ${pickup.end.slice(11, 16)}`
 }
 
 async function handlePrintAll() {
@@ -139,6 +165,14 @@ watch(
         </div>
       </div>
 
+      <div v-if="isMealOrder && !errorState" class="mt-banner-success mt-no-print" role="status">
+        <span class="mt-banner-icon" aria-hidden="true">✓</span>
+        <div>
+          <strong>{{ t('myTickets.mealOrderTitle') }}</strong>
+          <p>{{ t('myTickets.mealOrderDesc') }}</p>
+        </div>
+      </div>
+
       <div v-if="isMerchOnlyOrder" class="mt-banner-info mt-no-print" role="status">
         <span class="mt-banner-icon" aria-hidden="true">ℹ</span>
         <div>
@@ -148,12 +182,15 @@ watch(
       </div>
 
       <!-- Toolbar when viewing tickets or detail -->
-      <div v-if="!loading && (requestedOrderId || tickets.length > 0)" class="mt-toolbar mt-no-print">
+      <div
+        v-if="!loading && (requestedOrderId || tickets.length > 0 || mealPickups.length > 0)"
+        class="mt-toolbar mt-no-print"
+      >
         <div class="mt-toolbar-left">
           <RouterLink v-if="requestedOrderId" to="/mon-billet" class="mt-back-link">
             {{ t('myTickets.backToAll') }}
           </RouterLink>
-          <span v-else class="mt-count-pill">
+          <span v-else-if="tickets.length > 0" class="mt-count-pill">
             {{ t('myTickets.ticketsCount', { count: tickets.length }, tickets.length) }}
           </span>
         </div>
@@ -202,7 +239,10 @@ watch(
       </section>
 
       <!-- Empty state -->
-      <section v-else-if="tickets.length === 0" class="mt-state-card mt-no-print">
+      <section
+        v-else-if="tickets.length === 0 && mealPickups.length === 0"
+        class="mt-state-card mt-no-print"
+      >
         <div class="mt-state-icon mt-state-icon-warm" aria-hidden="true">✳</div>
         <p class="mt-state-eyebrow">{{ t('myTickets.emptyEyebrow') }}</p>
         <h2>{{ requestedOrderId ? t('myTickets.emptyOrderTitle') : t('myTickets.emptyTitle') }}</h2>
@@ -218,7 +258,11 @@ watch(
       </section>
 
       <!-- Ticket list -->
-      <section v-else class="mt-ticket-list" :aria-label="t('myTickets.listAria')">
+      <section
+        v-if="!loading && !errorState && tickets.length > 0"
+        class="mt-ticket-list"
+        :aria-label="t('myTickets.listAria')"
+      >
         <TicketCard
           v-for="ticket in tickets"
           :key="ticket._id"
@@ -227,6 +271,42 @@ watch(
           :is-print-hidden="printingTicketId !== null && printingTicketId !== ticket._id"
           @print="handlePrintSingle"
         />
+      </section>
+
+      <!-- Retraits repas -->
+      <section
+        v-if="!loading && !errorState && mealPickups.length > 0"
+        class="mt-pickups mt-no-print"
+        :aria-label="t('myTickets.pickupsAria')"
+      >
+        <p class="mt-pickups-eyebrow">{{ t('myTickets.pickupsEyebrow') }}</p>
+        <h2 class="mt-pickups-title">{{ t('myTickets.pickupsTitle') }}</h2>
+
+        <article
+          v-for="pickup in mealPickups"
+          :key="pickup.orderId + pickup.slotId"
+          class="mt-pickup"
+        >
+          <div class="mt-pickup-when">
+            <span class="mt-pickup-time">{{ pickupTime(pickup) }}</span>
+            <span class="mt-pickup-day">{{ pickupDay(pickup) }}</span>
+          </div>
+          <div class="mt-pickup-body">
+            <h3 class="mt-pickup-stand">
+              {{ pickupStand(pickup) }}
+              <span v-if="pickupPlace(pickup)" class="mt-pickup-place">· {{ pickupPlace(pickup) }}</span>
+            </h3>
+            <ul class="mt-pickup-lines">
+              <li v-for="line in pickup.lines" :key="line.mealId">
+                {{ line.quantity }} × {{ localize(line.name, locale) }}
+              </li>
+            </ul>
+            <p class="mt-pickup-meta">
+              {{ t('myTickets.pickupOrder') }} : <strong>{{ pickup.orderId }}</strong>
+              · {{ t('myTickets.pickupTotal') }} : <strong>{{ formatPrice(pickup.total, locale) }}</strong>
+            </p>
+          </div>
+        </article>
       </section>
     </div>
 
@@ -621,6 +701,42 @@ watch(
     width: calc(100% - 24px);
     flex-wrap: wrap;
   }
+}
+
+/* --- Retraits repas --- */
+.mt-pickups { margin-top: 36px; }
+.mt-pickups-eyebrow {
+  margin: 0 0 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #b74429;
+}
+.mt-pickups-title {
+  margin: 0 0 16px;
+  font: 700 clamp(22px, 3vw, 28px) / 1.1 'Space Grotesk', sans-serif;
+  letter-spacing: -.8px;
+}
+.mt-pickup {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 14px;
+  padding: 18px 22px;
+  background: #ffffff;
+  border: 1px solid #eadfd5;
+  border-left: 4px solid #ed6b4b;
+  border-radius: 12px;
+}
+.mt-pickup-when { display: flex; flex-direction: column; gap: 4px; min-width: 130px; }
+.mt-pickup-time { font: 700 20px 'Space Grotesk', sans-serif; }
+.mt-pickup-day { font-size: 12.5px; color: #6f6176; text-transform: capitalize; }
+.mt-pickup-stand { margin: 0 0 6px; font: 700 17px 'Space Grotesk', sans-serif; }
+.mt-pickup-place { font-weight: 500; font-size: 13px; color: #9c8b82; }
+.mt-pickup-lines { margin: 0 0 8px; padding-left: 18px; font-size: 13.5px; color: #5b4a50; }
+.mt-pickup-meta { margin: 0; font-size: 12.5px; color: #6f6176; }
+@media (max-width: 640px) {
+  .mt-pickup { flex-direction: column; gap: 10px; }
 }
 </style>
 

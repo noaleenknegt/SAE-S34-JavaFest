@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useCartStore } from '@/stores/cart.js'
 import { useAuthStore } from '@/stores/auth.js'
 import { createOrder } from '@/services/orders.js'
-import { ticketTypes, merchItems } from '@/datasource/data.js'
+import { ticketTypes, merchItems, meals, mealSlots } from '@/datasource/data.js'
 import { localize } from '@/i18n'
 import { formatCalendarDay, formatPrice } from '@/utils/formatters.js'
 
@@ -41,6 +41,19 @@ onMounted(() => {
 })
 
 const hasTicketsInCart = computed(() => cart.lines.some((l) => l.type === 'ticket'))
+const hasMealsInCart = computed(() => cart.lines.some((l) => l.type === 'meal'))
+const paymentNote = computed(() => {
+  if (hasTicketsInCart.value) return t('checkout.demoPaymentNoteTickets')
+  if (hasMealsInCart.value) return t('checkout.demoPaymentNoteMeals')
+  return t('checkout.demoPaymentNoteMerch')
+})
+
+// Repas : jour + heure de retrait affichés dans le récapitulatif
+function pickupLabel(line) {
+  const slot = mealSlots.find((s) => s._id === line.options?.slotId)
+  if (!slot) return ''
+  return `${formatCalendarDay(slot.start.slice(0, 10), locale.value)} · ${slot.start.slice(11, 16)} – ${slot.end.slice(11, 16)}`
+}
 const formattedCartTotal = computed(() => formatPrice(cart.total, locale.value))
 
 const errors = computed(() => {
@@ -64,6 +77,9 @@ function getLineName(line) {
   }
   if (line.type === 'ticket') {
     const found = ticketTypes.find((tt) => tt._id === line.itemId)
+    if (found?.name) return localize(found.name, locale.value)
+  } else if (line.type === 'meal') {
+    const found = meals.find((m) => m._id === line.itemId)
     if (found?.name) return localize(found.name, locale.value)
   } else {
     const found = merchItems.find((mi) => mi._id === line.itemId)
@@ -99,6 +115,7 @@ async function onPay() {
       holderEmail: form.holderEmail.trim(),
     })
 
+    const orderedMeals = hasMealsInCart.value
     cart.clear()
 
     if (result.tickets.length > 0) {
@@ -106,6 +123,13 @@ async function onPay() {
         name: 'mon-billet-detail',
         params: { orderId: result.order._id },
         query: { new: '1' },
+      })
+    } else if (orderedMeals && !result.order.items.some((i) => i.type !== 'meal')) {
+      // Commande 100 % repas : on affiche directement les retraits
+      await router.push({
+        name: 'mon-billet-detail',
+        params: { orderId: result.order._id },
+        query: { meal: '1' },
       })
     } else {
       await router.push({
@@ -221,7 +245,7 @@ async function onPay() {
                 <strong>{{ t('checkout.demoCardLabel') }}</strong>
               </div>
               <p class="co-payment-note">
-                {{ hasTicketsInCart ? t('checkout.demoPaymentNoteTickets') : t('checkout.demoPaymentNoteMerch') }}
+                {{ paymentNote }}
               </p>
             </div>
 
@@ -251,6 +275,9 @@ async function onPay() {
                 <strong>{{ getLineName(line) }}</strong>
                 <span v-if="line.options?.day" class="co-line-day">
                   {{ formatCalendarDay(line.options.day, locale) }}
+                </span>
+                <span v-if="line.type === 'meal'" class="co-line-day">
+                  {{ pickupLabel(line) }}
                 </span>
                 <span class="co-line-qty">
                   {{ line.quantity }} × {{ formatPrice(line.unitPrice, locale) }}
