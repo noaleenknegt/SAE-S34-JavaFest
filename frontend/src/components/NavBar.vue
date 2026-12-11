@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useCartStore } from '@/stores/cart.js'
 import { useAuthStore } from '@/stores/auth.js'
@@ -7,6 +8,10 @@ import { useI18n } from 'vue-i18n'
 const cart = useCartStore()
 const auth = useAuthStore()
 const { t, locale } = useI18n()
+
+const isProvider = computed(
+  () => auth.isAuthenticated && auth.user?.role === 'prestataire'
+)
 
 function setLang(lang) {
   locale.value = lang
@@ -51,7 +56,10 @@ function setLang(lang) {
           </button>
         </div>
 
-        <RouterLink v-if="auth.isAuthenticated" class="login-link" to="/mon-espace">
+        <RouterLink v-if="isProvider" class="login-link" to="/espace-prestataire">
+          {{ t('nav.providerSpace') }} <span>↗</span>
+        </RouterLink>
+        <RouterLink v-else-if="auth.isAuthenticated" class="login-link" to="/mon-espace">
           Mon espace <span>↗</span>
         </RouterLink>
         <RouterLink v-else class="login-link" to="/login">
