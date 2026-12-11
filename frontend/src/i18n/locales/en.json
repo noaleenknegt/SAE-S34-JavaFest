@@ -170,7 +170,11 @@
     "qtyAria": "Quantity",
     "decreaseAria": "Decrease quantity",
     "increaseAria": "Increase quantity",
-    "maxReached": "Maximum stock reached"
+    "maxReached": "Maximum stock reached",
+    "mealTag": "Food",
+    "pickupLabel": "Pickup",
+    "pickupAt": "{day} · {time}",
+    "continueFood": "Order food"
   },
   "checkout": {
     "eyebrow": "ORDER CHECKOUT",
@@ -197,10 +201,11 @@
     "errors": {
       "holderName": "Please enter the holder's name (2 characters minimum).",
       "holderEmail": "Please enter a valid email address.",
-      "outOfStock": "Not enough remaining stock for one of the selected passes.",
+      "outOfStock": "Not enough stock or spots for one of the selected items.",
       "orderFailed": "Unable to complete your order right now."
     },
-    "cartLink": "Cart ({count})"
+    "cartLink": "Cart ({count})",
+    "demoPaymentNoteMeals": "No real charge is made: your meal order will be prepared for the pickup time you chose."
   },
   "login": {
     "eyebrow": "FESTIVAL AREA · SIGN IN",
@@ -286,7 +291,16 @@
       "price": "Price",
       "editionLocation": "Edition & venue",
       "purchaseDate": "Purchase date"
-    }
+    },
+    "mealOrderTitle": "Meal order confirmed!",
+    "mealOrderDesc": "Go to the stand at your pickup time and give your order number.",
+    "pickupsTitle": "My meal pickups",
+    "pickupsEyebrow": "FOOD",
+    "pickupStand": "Stand",
+    "pickupSlot": "Pickup time",
+    "pickupOrder": "Order no.",
+    "pickupTotal": "Total",
+    "pickupsAria": "List of your meal pickups"
   },
   "contact": {
     "mailPlaceHolder": "firstname.name{'@'}example.com",
@@ -341,7 +355,7 @@
   "food": {
     "heroEyebrow": "2027 EDITION · LA JAVA",
     "heroTitle": "Dig in <span>at the festival.</span>",
-    "heroSub": "Discover the dishes offered by each food stand: prices, vegetarian options and allergens.",
+    "heroSub": "Pick your stand, build your order and book your pickup time: no more queuing.",
     "vegetarianOnly": "Vegetarian dishes only",
     "allergenNote": "Unsure about an allergen? Ask the stand before ordering.",
     "place": "Location",
@@ -358,6 +372,50 @@
       "arachide": "Peanut",
       "soja": "Soy",
       "poisson": "Fish"
+    },
+    "stepStand": "1. Pick a stand",
+    "stepDishes": "2. Pick your dishes",
+    "stepSlot": "3. Pick your pickup time",
+    "selectStand": "Choose this stand",
+    "standSelected": "Selected stand",
+    "dishesCount": "{count} dish | {count} dishes",
+    "addDish": "Add",
+    "decreaseDish": "Remove one {name}",
+    "increaseDish": "Add one {name}",
+    "quantity": "Quantity",
+    "noSlots": "No pickup slot is open for this stand at the moment.",
+    "slotSeatsLeft": "{count} spot left | {count} spots left",
+    "slotFull": "Full",
+    "slotNotEnough": "Not enough spots",
+    "pickupTime": "Pickup at {time}",
+    "yourOrder": "Your order",
+    "orderEmpty": "Add at least one dish to continue.",
+    "chooseSlotHint": "Pick a pickup time to confirm.",
+    "total": "Total",
+    "addToCart": "Add to cart",
+    "addedToCart": "Order added to your cart!",
+    "viewCart": "View my cart",
+    "slotsAria": "Pickup slots",
+    "standsAria": "Food stands",
+    "slotGroupAria": "Slots for {day}",
+    "allStands": "All stands",
+    "allStandsMeta": "See every dish",
+    "filtersTitle": "Filters",
+    "filterTaste": "Dish type",
+    "tasteAll": "All",
+    "tasteSale": "Savory",
+    "tasteSucre": "Sweet",
+    "filterPrice": "Maximum price",
+    "priceUpTo": "Up to {price}",
+    "resetFilters": "Reset filters",
+    "resultsCount": "{count} dish shown | {count} dishes shown",
+    "noResults": "No dish matches your filters.",
+    "otherStandLocked": "Your current order is tied to another stand (one pickup per order).",
+    "pickStandFirst": "Add a dish (or pick a stand) to see its pickup slots.",
+    "orderStand": "Stand: {name}",
+    "taste": {
+      "sale": "Savory",
+      "sucre": "Sweet"
     }
   },
   "providerSpace": {

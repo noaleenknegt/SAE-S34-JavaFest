@@ -170,7 +170,11 @@
     "qtyAria": "Quantité",
     "decreaseAria": "Diminuer la quantité",
     "increaseAria": "Augmenter la quantité",
-    "maxReached": "Stock maximum atteint"
+    "maxReached": "Stock maximum atteint",
+    "mealTag": "Restauration",
+    "pickupLabel": "Retrait",
+    "pickupAt": "{day} · {time}",
+    "continueFood": "Commander à manger"
   },
   "checkout": {
     "eyebrow": "FINALISATION DE COMMANDE",
@@ -197,10 +201,11 @@
     "errors": {
       "holderName": "Indique le nom du titulaire (2 caractères minimum).",
       "holderEmail": "Indique une adresse e-mail valide.",
-      "outOfStock": "Stock insuffisant pour l'un des pass sélectionnés.",
+      "outOfStock": "Stock ou places insuffisants pour l'un des articles sélectionnés.",
       "orderFailed": "Impossible de finaliser la commande pour le moment."
     },
-    "cartLink": "Panier ({count})"
+    "cartLink": "Panier ({count})",
+    "demoPaymentNoteMeals": "Aucun débit réel n'est effectué : ta commande repas sera préparée pour l'heure de retrait choisie."
   },
   "login": {
     "eyebrow": "ESPACE FESTIVALIER · CONNEXION",
@@ -286,7 +291,16 @@
       "price": "Prix",
       "editionLocation": "Édition & lieu",
       "purchaseDate": "Date d'achat"
-    }
+    },
+    "mealOrderTitle": "Commande repas confirmée !",
+    "mealOrderDesc": "Présente-toi au stand à l'heure de retrait choisie avec ton numéro de commande.",
+    "pickupsTitle": "Mes retraits repas",
+    "pickupsEyebrow": "RESTAURATION",
+    "pickupStand": "Stand",
+    "pickupSlot": "Heure de retrait",
+    "pickupOrder": "N° de commande",
+    "pickupTotal": "Total",
+    "pickupsAria": "Liste de tes retraits repas"
   },
   "contact": {
     "mailPlaceHolder": "prenom.nom{'@'}exemple.com",
@@ -341,7 +355,7 @@
   "food": {
     "heroEyebrow": "ÉDITION 2027 · LA JAVA",
     "heroTitle": "À table <span>au festival.</span>",
-    "heroSub": "Découvre les plats proposés par chaque stand de restauration : prix, options végétariennes et allergènes.",
+    "heroSub": "Choisis ton stand, compose ta commande et réserve ton heure de retrait : plus besoin de faire la queue.",
     "vegetarianOnly": "Plats végétariens uniquement",
     "allergenNote": "Un doute sur un allergène ? Demande au stand avant de commander.",
     "place": "Emplacement",
@@ -358,6 +372,50 @@
       "arachide": "Arachide",
       "soja": "Soja",
       "poisson": "Poisson"
+    },
+    "stepStand": "1. Choisis un stand",
+    "stepDishes": "2. Choisis tes plats",
+    "stepSlot": "3. Choisis ton heure de retrait",
+    "selectStand": "Choisir ce stand",
+    "standSelected": "Stand choisi",
+    "dishesCount": "{count} plat | {count} plats",
+    "addDish": "Ajouter",
+    "decreaseDish": "Retirer un {name}",
+    "increaseDish": "Ajouter un {name}",
+    "quantity": "Quantité",
+    "noSlots": "Aucun créneau de retrait n'est ouvert pour ce stand pour le moment.",
+    "slotSeatsLeft": "{count} place restante | {count} places restantes",
+    "slotFull": "Complet",
+    "slotNotEnough": "Pas assez de places",
+    "pickupTime": "Retrait à {time}",
+    "yourOrder": "Ta commande",
+    "orderEmpty": "Ajoute au moins un plat pour continuer.",
+    "chooseSlotHint": "Choisis une heure de retrait pour valider.",
+    "total": "Total",
+    "addToCart": "Ajouter au panier",
+    "addedToCart": "Commande ajoutée au panier !",
+    "viewCart": "Voir mon panier",
+    "slotsAria": "Créneaux de retrait",
+    "standsAria": "Stands de restauration",
+    "slotGroupAria": "Créneaux du {day}",
+    "allStands": "Tous les stands",
+    "allStandsMeta": "Voir tous les plats",
+    "filtersTitle": "Filtres",
+    "filterTaste": "Type de plat",
+    "tasteAll": "Tous",
+    "tasteSale": "Salé",
+    "tasteSucre": "Sucré",
+    "filterPrice": "Prix maximum",
+    "priceUpTo": "Jusqu'à {price}",
+    "resetFilters": "Réinitialiser les filtres",
+    "resultsCount": "{count} plat affiché | {count} plats affichés",
+    "noResults": "Aucun plat ne correspond à tes filtres.",
+    "otherStandLocked": "Ta commande en cours est liée à un autre stand (un seul retrait par commande).",
+    "pickStandFirst": "Ajoute un plat (ou choisis un stand) pour afficher ses créneaux de retrait.",
+    "orderStand": "Stand : {name}",
+    "taste": {
+      "sale": "Salé",
+      "sucre": "Sucré"
     }
   },
   "providerSpace": {

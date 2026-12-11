@@ -2,8 +2,9 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCartStore } from '@/stores/cart.js'
-import { ticketTypes, merchItems } from '@/datasource/data.js'
+import { ticketTypes, merchItems, meals, mealSlots, providers } from '@/datasource/data.js'
 import { localize } from '@/i18n'
+import { formatCalendarDay } from '@/utils/formatters.js'
 
 const cart = useCartStore()
 const { t, locale } = useI18n()
@@ -20,8 +21,36 @@ function getLineName(line) {
   } else if (line.type === 'item') {
     const mItem = merchItems.find((item) => item._id === line.itemId)
     if (mItem?.name) return localize(mItem.name, locale.value)
+  } else if (line.type === 'meal') {
+    const meal = meals.find((m) => m._id === line.itemId)
+    if (meal?.name) return localize(meal.name, locale.value)
   }
   return line.name
+}
+
+// Repas : nom du stand + jour et heure de retrait choisis
+function getStandName(line) {
+  const provider = providers.find((p) => p._id === line.options?.providerId)
+  return provider ? localize(provider.name, locale.value) : ''
+}
+
+function getPickup(line) {
+  const slot = mealSlots.find((s) => s._id === line.options?.slotId)
+  if (!slot) return ''
+  return t('cart.pickupAt', {
+    day: formatCalendarDay(slot.start.slice(0, 10), locale.value),
+    time: `${slot.start.slice(11, 16)} – ${slot.end.slice(11, 16)}`,
+  })
+}
+
+function lineIcon(line) {
+  return line.type === 'ticket' ? '🎟' : line.type === 'meal' ? '🍽' : '👕'
+}
+
+function lineTag(line) {
+  if (line.type === 'ticket') return t('cart.ticketTag')
+  if (line.type === 'meal') return t('cart.mealTag')
+  return t('cart.merchTag')
 }
 
 function formatDay(iso) {
@@ -95,16 +124,20 @@ function formatDay(iso) {
                 class="ct-card-icon"
                 :class="line.type === 'ticket' ? 'ct-icon-ticket' : 'ct-icon-merch'"
               >
-                {{ line.type === 'ticket' ? '🎟' : '👕' }}
+                {{ lineIcon(line) }}
               </div>
               <div class="ct-card-details">
                 <span class="ct-card-tag">
-                  {{ line.type === 'ticket' ? t('cart.ticketTag') : t('cart.merchTag') }}
+                  {{ lineTag(line) }}
                 </span>
                 <h3 class="ct-card-title">{{ getLineName(line) }}</h3>
                 <span v-if="line.options?.day" class="ct-card-day">
                   ({{ formatDay(line.options.day) }})
                 </span>
+                <div v-if="line.type === 'meal'" class="ct-card-options">
+                  <span class="ct-card-day">{{ getStandName(line) }}</span>
+                  <span class="ct-card-day">{{ t('cart.pickupLabel') }} : {{ getPickup(line) }}</span>
+                </div>
                 <div v-if="line.options?.size || line.options?.color" class="ct-card-options">
                   <span v-if="line.options.size" class="ct-card-day">{{ line.options.size }}</span>
                   <span v-if="line.options.color" class="ct-card-day">
@@ -165,6 +198,9 @@ function formatDay(iso) {
             </RouterLink>
             <RouterLink to="/merch" class="ct-continue-link">
               {{ t('cart.continueMerch') }} <span>↗</span>
+            </RouterLink>
+            <RouterLink to="/restauration" class="ct-continue-link">
+              {{ t('cart.continueFood') }} <span>↗</span>
             </RouterLink>
           </div>
         </section>

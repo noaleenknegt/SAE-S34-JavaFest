@@ -1,5 +1,7 @@
 import {
   festival,
+  meals,
+  mealSlots,
   merchItems,
   orders as seedOrders,
   tickets as seedTickets,
@@ -252,6 +254,29 @@ export async function createOrder(userId, cartLines, options = {}) {
         unitPrice,
         options: line.options || {},
       })
+    } else if (line.type === 'meal') {
+      const meal = meals.find((m) => m._id === line.itemId)
+      const slot = mealSlots.find((s) => s._id === line.options?.slotId)
+      if (!meal) {
+        throw new ServiceError('INVALID_MEAL', `Unknown dish: ${line.itemId}`, 400)
+      }
+      if (!slot || slot.providerId !== meal.providerId) {
+        throw new ServiceError('MISSING_SLOT', 'A valid pickup slot is required.', 400)
+      }
+      // Les couverts d'un créneau sont partagés entre tous les plats retirés à cette heure
+      reserve(`slot:${slot._id}`, qty, slot.seatsLeft, (n) => {
+        slot.seatsLeft = Math.max(0, slot.seatsLeft - n)
+      })
+
+      const unitPrice = Number(meal.price)
+      orderTotal += unitPrice * qty
+      normalizedLines.push({
+        type: 'meal',
+        itemId: meal._id,
+        quantity: qty,
+        unitPrice,
+        options: { providerId: meal.providerId, slotId: slot._id },
+      })
     } else {
       const merchItem = merchItems.find((m) => m._id === line.itemId)
       if (merchItem) {
@@ -351,4 +376,47 @@ export async function getTicketByOrder(userId, orderId) {
     order,
     tickets: matchingTickets,
   }
+}
+
+/**
+ * Retourne les retraits de repas (stand + créneau) des commandes de l'utilisateur.
+ * Si orderId est fourni, ne retourne que ceux de cette commande.
+ * Interface unique S3 (remplaçable par GET /commandes en S4).
+ */
+export async function getMealPickupsForUser(userId, orderId = '') {
+  requireAuthenticatedUser(userId)
+
+  const { orders } = loadStore()
+  const pickups = []
+
+  for (const order of orders) {
+    if (order.userId !== userId) continue
+    if (orderId && order._id !== orderId) continue
+
+    const bySlot = new Map()
+    for (const item of order.items || []) {
+      if (item.type !== 'meal') continue
+      const meal = meals.find((m) => m._id === item.itemId)
+      const slot = mealSlots.find((s) => s._id === item.options?.slotId)
+      if (!meal || !slot) continue
+
+      if (!bySlot.has(slot._id)) {
+        bySlot.set(slot._id, {
+          orderId: order._id,
+          providerId: slot.providerId,
+          slotId: slot._id,
+          start: slot.start,
+          end: slot.end,
+          lines: [],
+          total: 0,
+        })
+      }
+      const pickup = bySlot.get(slot._id)
+      pickup.lines.push({ mealId: meal._id, name: meal.name, quantity: item.quantity, unitPrice: item.unitPrice })
+      pickup.total += item.quantity * item.unitPrice
+    }
+    pickups.push(...bySlot.values())
+  }
+
+  return pickups.sort((a, b) => a.start.localeCompare(b.start))
 }

@@ -323,13 +323,14 @@ let tickets = [
 
 // ---------- Réservation de repas ----------
 // Plats proposés par les stands de restauration
+// taste : "sale" | "sucre" (sert au filtre de la page Restauration)
 let meals = [
-  { _id: "m-burger", providerId: "p-camionbleu", name: tr("Burger classique", "Classic Burger"), description: tr("Boeuf local, cheddar, salade, sauce maison, frites.", "Local beef, cheddar, salad, house sauce, fries."), price: 11, vegetarian: false, allergens: ["gluten", "lait"] },
-  { _id: "m-burger-veggie", providerId: "p-camionbleu", name: tr("Burger végétarien", "Veggie Burger"), description: tr("Galette de pois chiches, légumes grillés, frites.", "Chickpea patty, grilled vegetables, fries."), price: 10, vegetarian: true, allergens: ["gluten"] },
-  { _id: "m-frites", providerId: "p-camionbleu", name: tr("Portion de frites", "French Fries"), description: tr("Frites fraîches, sauce au choix.", "Fresh fries, choice of sauce."), price: 4, vegetarian: true, allergens: [] },
-  { _id: "m-galette", providerId: "p-crepes", name: tr("Galette complète", "Traditional Buckwheat Galette"), description: tr("Jambon, fromage, oeuf.", "Ham, cheese, egg."), price: 8, vegetarian: false, allergens: ["gluten", "oeuf", "lait"] },
-  { _id: "m-crepe-sucre", providerId: "p-crepes", name: tr("Crêpe sucre-citron", "Sugar & Lemon Crepe"), description: tr("Crêpe fine, sucre et citron.", "Thin crepe, sugar and fresh lemon."), price: 4, vegetarian: true, allergens: ["gluten", "oeuf", "lait"] },
-  { _id: "m-crepe-choco", providerId: "p-crepes", name: tr("Crêpe chocolat-banane", "Chocolate & Banana Crepe"), description: tr("Crêpe, chocolat fondu et banane.", "Sweet crepe with melted chocolate and banana slices."), price: 5.5, vegetarian: true, allergens: ["gluten", "oeuf", "lait"] },
+  { _id: "m-burger", providerId: "p-camionbleu", name: tr("Burger classique", "Classic Burger"), description: tr("Boeuf local, cheddar, salade, sauce maison, frites.", "Local beef, cheddar, salad, house sauce, fries."), price: 11, taste: "sale", vegetarian: false, allergens: ["gluten", "lait"] },
+  { _id: "m-burger-veggie", providerId: "p-camionbleu", name: tr("Burger végétarien", "Veggie Burger"), description: tr("Galette de pois chiches, légumes grillés, frites.", "Chickpea patty, grilled vegetables, fries."), price: 10, taste: "sale", vegetarian: true, allergens: ["gluten"] },
+  { _id: "m-frites", providerId: "p-camionbleu", name: tr("Portion de frites", "French Fries"), description: tr("Frites fraîches, sauce au choix.", "Fresh fries, choice of sauce."), price: 4, taste: "sale", vegetarian: true, allergens: [] },
+  { _id: "m-galette", providerId: "p-crepes", name: tr("Galette complète", "Traditional Buckwheat Galette"), description: tr("Jambon, fromage, oeuf.", "Ham, cheese, egg."), price: 8, taste: "sale", vegetarian: false, allergens: ["gluten", "oeuf", "lait"] },
+  { _id: "m-crepe-sucre", providerId: "p-crepes", name: tr("Crêpe sucre-citron", "Sugar & Lemon Crepe"), description: tr("Crêpe fine, sucre et citron.", "Thin crepe, sugar and fresh lemon."), price: 4, taste: "sucre", vegetarian: true, allergens: ["gluten", "oeuf", "lait"] },
+  { _id: "m-crepe-choco", providerId: "p-crepes", name: tr("Crêpe chocolat-banane", "Chocolate & Banana Crepe"), description: tr("Crêpe, chocolat fondu et banane.", "Sweet crepe with melted chocolate and banana slices."), price: 5.5, taste: "sucre", vegetarian: true, allergens: ["gluten", "oeuf", "lait"] },
 ];
 
 // Créneaux de retrait/repas ; seatsLeft = nombre de couverts restants
