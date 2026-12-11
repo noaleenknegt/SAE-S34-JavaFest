@@ -302,6 +302,65 @@
     "pickupTotal": "Total",
     "pickupsAria": "List of your meal pickups"
   },
+  "mySpace": {
+    "eyebrow": "JAVA'FEST · ATTENDEE SPACE",
+    "title": "My space",
+    "subtitle": "Find your profile, purchases, and personal schedule.",
+    "loading": "Loading your space…",
+    "loadErrorFallback": "Unable to load your space.",
+    "errorTitle": "Something went wrong",
+    "retry": "Try again",
+    "accountEyebrow": "YOUR ACCOUNT",
+    "accountTitle": "Personal details",
+    "logoutBtn": "Sign out ↗",
+    "fields": {
+      "fullName": "Full name",
+      "email": "Email address",
+      "login": "Username"
+    },
+    "tabsAria": "My space sections",
+    "tabs": {
+      "overview": "Overview",
+      "tickets": "My tickets ({count})",
+      "orders": "My purchases",
+      "planning": "My schedule ({count})"
+    },
+    "summary": {
+      "tickets": "Ticket | Tickets",
+      "viewTickets": "View my tickets →",
+      "meals": "Meal reservation | Meal reservations",
+      "viewMeals": "View my meals →",
+      "merch": "Merch order | Merch orders",
+      "viewOrders": "View my purchases →",
+      "performances": "Scheduled concert | Scheduled concerts",
+      "viewPlanning": "View my schedule →"
+    },
+    "ticketsSection": {
+      "eyebrow": "TICKETING",
+      "title": "My tickets",
+      "viewLink": "View my tickets and QR codes ↗",
+      "empty": "You don't have any tickets linked to your account yet.",
+      "meta": "Order {orderNumber} · {code}"
+    },
+    "ordersSection": {
+      "mealsEyebrow": "FOOD",
+      "mealsTitle": "My reserved meals",
+      "pickupsLink": "Pickup details ↗",
+      "mealsEmpty": "No meal reservations yet.",
+      "mealMeta": "{provider} · {status}",
+      "merchEyebrow": "OFFICIAL SHOP",
+      "merchTitle": "My merch orders",
+      "merchEmpty": "No merchandise orders yet.",
+      "merchMeta": "Order {orderId} · {status}",
+      "sizeSuffix": " · Size {size}",
+      "colorSuffix": " · {color}"
+    },
+    "planningSection": {
+      "eyebrow": "LINEUP",
+      "title": "My personal schedule",
+      "empty": "You haven't added any concerts to your schedule yet."
+    }
+  },
   "contact": {
     "mailPlaceHolder": "firstname.name{'@'}example.com",
     "heroEyebrow": "2027 EDITION · LA JAVA",

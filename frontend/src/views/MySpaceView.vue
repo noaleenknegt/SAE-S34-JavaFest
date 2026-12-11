@@ -8,7 +8,7 @@ import { useI18n } from 'vue-i18n'
 
 const auth = useAuthStore()
 const router = useRouter()
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 const profile = ref(null)
 const loading = ref(true)
 const error = ref('')
@@ -32,7 +32,7 @@ async function loadProfile() {
   try {
     profile.value = await getMyProfile(auth.user._id)
   } catch (err) {
-    error.value = err?.message || 'Impossible de charger votre espace.'
+    error.value = err?.message || t('mySpace.loadErrorFallback')
   } finally {
     loading.value = false
   }
@@ -50,67 +50,67 @@ onMounted(loadProfile)
   <main class="space-page">
     <section class="space-hero">
       <div>
-        <p class="eyebrow">JAVA'FEST · ESPACE FESTIVALIER</p>
-        <h1>Mon espace</h1>
-        <p>Retrouvez votre profil, vos achats et votre programme personnel.</p>
+        <p class="eyebrow">{{ t('mySpace.eyebrow') }}</p>
+        <h1>{{ t('mySpace.title') }}</h1>
+        <p>{{ t('mySpace.subtitle') }}</p>
       </div>
       <div v-if="profile" class="profile-chip"><span class="avatar">{{ fullName.charAt(0) }}</span><span>{{ fullName }}</span></div>
     </section>
 
-    <p v-if="loading" class="state">Chargement de votre espace…</p>
-    <section v-else-if="error" class="state error-state"><h2>Une erreur est survenue</h2><p>{{ error }}</p><button @click="loadProfile">Réessayer</button></section>
+    <p v-if="loading" class="state">{{ t('mySpace.loading') }}</p>
+    <section v-else-if="error" class="state error-state"><h2>{{ t('mySpace.errorTitle') }}</h2><p>{{ error }}</p><button @click="loadProfile">{{ t('mySpace.retry') }}</button></section>
 
     <template v-else-if="profile">
       <section class="profile-card">
-        <div class="section-heading"><div><p class="eyebrow">VOTRE COMPTE</p><h2>Informations personnelles</h2></div><button class="logout" @click="logout">Se déconnecter ↗</button></div>
+        <div class="section-heading"><div><p class="eyebrow">{{ t('mySpace.accountEyebrow') }}</p><h2>{{ t('mySpace.accountTitle') }}</h2></div><button class="logout" @click="logout">{{ t('mySpace.logoutBtn') }}</button></div>
         <div class="profile-grid">
-          <div><span>Nom et prénom</span><strong>{{ fullName }}</strong></div>
-          <div><span>Adresse e-mail</span><strong>{{ profile.user.email }}</strong></div>
-          <div><span>Identifiant</span><strong>{{ profile.user.login }}</strong></div>
+          <div><span>{{ t('mySpace.fields.fullName') }}</span><strong>{{ fullName }}</strong></div>
+          <div><span>{{ t('mySpace.fields.email') }}</span><strong>{{ profile.user.email }}</strong></div>
+          <div><span>{{ t('mySpace.fields.login') }}</span><strong>{{ profile.user.login }}</strong></div>
         </div>
       </section>
 
-      <nav class="space-tabs" aria-label="Rubriques de mon espace">
-        <button :class="{ active: activeTab === 'overview' }" @click="activeTab = 'overview'">Vue d'ensemble</button>
-        <button :class="{ active: activeTab === 'tickets' }" @click="activeTab = 'tickets'">Mes billets ({{ profile.tickets.length }})</button>
-        <button :class="{ active: activeTab === 'orders' }" @click="activeTab = 'orders'">Mes achats</button>
-        <button :class="{ active: activeTab === 'planning' }" @click="activeTab = 'planning'">Mon planning ({{ profile.performances.length }})</button>
+      <nav class="space-tabs" :aria-label="t('mySpace.tabsAria')">
+        <button :class="{ active: activeTab === 'overview' }" @click="activeTab = 'overview'">{{ t('mySpace.tabs.overview') }}</button>
+        <button :class="{ active: activeTab === 'tickets' }" @click="activeTab = 'tickets'">{{ t('mySpace.tabs.tickets', { count: profile.tickets.length }) }}</button>
+        <button :class="{ active: activeTab === 'orders' }" @click="activeTab = 'orders'">{{ t('mySpace.tabs.orders') }}</button>
+        <button :class="{ active: activeTab === 'planning' }" @click="activeTab = 'planning'">{{ t('mySpace.tabs.planning', { count: profile.performances.length }) }}</button>
       </nav>
 
       <section v-if="activeTab === 'overview'" class="content-grid">
-        <article class="summary-card"><span class="summary-icon">▣</span><strong>{{ profile.tickets.length }}</strong><span>Billet(s)</span><button @click="activeTab = 'tickets'">Consulter mes billets →</button></article>
-        <article class="summary-card"><span class="summary-icon">♨</span><strong>{{ profile.mealReservations.length + profile.mealPickups.length }}</strong><span>Réservation(s) de repas</span><button @click="activeTab = 'orders'">Voir mes repas →</button></article>
-        <article class="summary-card"><span class="summary-icon">✳</span><strong>{{ profile.merchOrders.length }}</strong><span>Commande(s) merch</span><button @click="activeTab = 'orders'">Voir mes achats →</button></article>
-        <article class="summary-card"><span class="summary-icon">♫</span><strong>{{ profile.performances.length }}</strong><span>Concert(s) planifié(s)</span><button @click="activeTab = 'planning'">Voir mon planning →</button></article>
+        <article class="summary-card"><span class="summary-icon">▣</span><strong>{{ profile.tickets.length }}</strong><span>{{ t('mySpace.summary.tickets', profile.tickets.length) }}</span><button @click="activeTab = 'tickets'">{{ t('mySpace.summary.viewTickets') }}</button></article>
+        <article class="summary-card"><span class="summary-icon">♨</span><strong>{{ profile.mealReservations.length + profile.mealPickups.length }}</strong><span>{{ t('mySpace.summary.meals', profile.mealReservations.length + profile.mealPickups.length) }}</span><button @click="activeTab = 'orders'">{{ t('mySpace.summary.viewMeals') }}</button></article>
+        <article class="summary-card"><span class="summary-icon">✳</span><strong>{{ profile.merchOrders.length }}</strong><span>{{ t('mySpace.summary.merch', profile.merchOrders.length) }}</span><button @click="activeTab = 'orders'">{{ t('mySpace.summary.viewOrders') }}</button></article>
+        <article class="summary-card"><span class="summary-icon">♫</span><strong>{{ profile.performances.length }}</strong><span>{{ t('mySpace.summary.performances', profile.performances.length) }}</span><button @click="activeTab = 'planning'">{{ t('mySpace.summary.viewPlanning') }}</button></article>
       </section>
 
       <section v-if="activeTab === 'tickets' || activeTab === 'overview'" class="data-section">
-        <div class="section-heading"><div><p class="eyebrow">BILLETTERIE</p><h2>Mes billets</h2></div><RouterLink to="/mon-billet">Voir mes billets et QR codes ↗</RouterLink></div>
-        <p v-if="!profile.tickets.length" class="empty">Vous n'avez pas encore de billet associé à votre compte.</p>
+        <div class="section-heading"><div><p class="eyebrow">{{ t('mySpace.ticketsSection.eyebrow') }}</p><h2>{{ t('mySpace.ticketsSection.title') }}</h2></div><RouterLink to="/mon-billet">{{ t('mySpace.ticketsSection.viewLink') }}</RouterLink></div>
+        <p v-if="!profile.tickets.length" class="empty">{{ t('mySpace.ticketsSection.empty') }}</p>
         <article v-for="ticket in profile.tickets" :key="ticket._id" class="list-card">
-          <div><strong>{{ nameOf(ticket.passName) }}</strong><span>Commande {{ ticket.orderNumber }} · {{ ticket.code }}</span></div>
+          <div><strong>{{ nameOf(ticket.passName) }}</strong><span>{{ t('mySpace.ticketsSection.meta', { orderNumber: ticket.orderNumber, code: ticket.code }) }}</span></div>
           <div class="right"><strong>{{ money(ticket.totalPrice) }}</strong><span>{{ ticket.validDays.map(date).join(' · ') }}</span></div>
         </article>
       </section>
 
       <section v-if="activeTab === 'orders' || activeTab === 'overview'" class="data-section">
-        <div class="section-heading"><div><p class="eyebrow">RESTAURATION</p><h2>Mes repas réservés</h2></div><RouterLink to="/mon-billet">Détails des retraits ↗</RouterLink></div>
-        <p v-if="!profile.mealReservations.length && !profile.mealPickups.length" class="empty">Aucune réservation de repas pour le moment.</p>
+        <div class="section-heading"><div><p class="eyebrow">{{ t('mySpace.ordersSection.mealsEyebrow') }}</p><h2>{{ t('mySpace.ordersSection.mealsTitle') }}</h2></div><RouterLink to="/mon-billet">{{ t('mySpace.ordersSection.pickupsLink') }}</RouterLink></div>
+        <p v-if="!profile.mealReservations.length && !profile.mealPickups.length" class="empty">{{ t('mySpace.ordersSection.mealsEmpty') }}</p>
         <article v-for="reservation in profile.mealReservations" :key="reservation._id" class="list-card">
-          <div><strong>{{ reservation.items.map(line => `${line.quantity} × ${nameOf(line.meal?.name)}`).join(', ') }}</strong><span>{{ nameOf(reservation.provider?.name) }} · {{ reservation.status }}</span></div>
+          <div><strong>{{ reservation.items.map(line => `${line.quantity} × ${nameOf(line.meal?.name)}`).join(', ') }}</strong><span>{{ t('mySpace.ordersSection.mealMeta', { provider: nameOf(reservation.provider?.name), status: reservation.status }) }}</span></div>
           <div class="right"><strong>{{ money(reservation.total) }}</strong><span v-if="reservation.slot">{{ date(reservation.slot.start) }} · {{ time(reservation.slot.start) }}</span></div>
         </article>
-        <div class="section-heading merch-heading"><div><p class="eyebrow">BOUTIQUE OFFICIELLE</p><h2>Mes commandes merch</h2></div></div>
-        <p v-if="!profile.merchOrders.length" class="empty">Aucune commande de merchandising pour le moment.</p>
+        <div class="section-heading merch-heading"><div><p class="eyebrow">{{ t('mySpace.ordersSection.merchEyebrow') }}</p><h2>{{ t('mySpace.ordersSection.merchTitle') }}</h2></div></div>
+        <p v-if="!profile.merchOrders.length" class="empty">{{ t('mySpace.ordersSection.merchEmpty') }}</p>
         <article v-for="order in profile.merchOrders" :key="order._id" class="list-card">
-          <div><strong>{{ order.items.map(line => `${line.quantity} × ${nameOf(line.product?.name)}`).join(', ') }}</strong><span>Commande {{ order._id }} · {{ order.status }}<template v-for="line in order.items" :key="line.itemId">{{ line.size ? ` · Taille ${line.size}` : '' }}{{ line.color ? ` · ${line.color}` : '' }}</template></span></div>
+          <div><strong>{{ order.items.map(line => `${line.quantity} × ${nameOf(line.product?.name)}`).join(', ') }}</strong><span>{{ t('mySpace.ordersSection.merchMeta', { orderId: order._id, status: order.status }) }}<template v-for="line in order.items" :key="line.itemId">{{ line.size ? t('mySpace.ordersSection.sizeSuffix', { size: line.size }) : '' }}{{ line.color ? t('mySpace.ordersSection.colorSuffix', { color: line.color }) : '' }}</template></span></div>
           <div class="right"><strong>{{ money(order.total) }}</strong><span>{{ date(order.date) }}</span></div>
         </article>
       </section>
 
       <section v-if="activeTab === 'planning' || activeTab === 'overview'" class="data-section">
-        <div class="section-heading"><div><p class="eyebrow">PROGRAMMATION</p><h2>Mon planning personnel</h2></div></div>
-        <p v-if="!profile.performances.length" class="empty">Vous n'avez encore ajouté aucun concert à votre planning.</p>
+        <div class="section-heading"><div><p class="eyebrow">{{ t('mySpace.planningSection.eyebrow') }}</p><h2>{{ t('mySpace.planningSection.title') }}</h2></div></div>
+        <p v-if="!profile.performances.length" class="empty">{{ t('mySpace.planningSection.empty') }}</p>
         <article v-for="performance in profile.performances" :key="performance._id" class="list-card schedule-card">
           <div class="schedule-date"><strong>{{ date(performance.start) }}</strong><span>{{ time(performance.start) }} – {{ time(performance.end) }}</span></div>
           <div><strong>{{ nameOf(performance.artist?.name) }}</strong><span>{{ nameOf(performance.location?.name) }}</span></div>

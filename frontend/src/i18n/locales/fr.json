@@ -302,6 +302,65 @@
     "pickupTotal": "Total",
     "pickupsAria": "Liste de tes retraits repas"
   },
+  "mySpace": {
+    "eyebrow": "JAVA'FEST · ESPACE FESTIVALIER",
+    "title": "Mon espace",
+    "subtitle": "Retrouvez votre profil, vos achats et votre programme personnel.",
+    "loading": "Chargement de votre espace…",
+    "loadErrorFallback": "Impossible de charger votre espace.",
+    "errorTitle": "Une erreur est survenue",
+    "retry": "Réessayer",
+    "accountEyebrow": "VOTRE COMPTE",
+    "accountTitle": "Informations personnelles",
+    "logoutBtn": "Se déconnecter ↗",
+    "fields": {
+      "fullName": "Nom et prénom",
+      "email": "Adresse e-mail",
+      "login": "Identifiant"
+    },
+    "tabsAria": "Rubriques de mon espace",
+    "tabs": {
+      "overview": "Vue d'ensemble",
+      "tickets": "Mes billets ({count})",
+      "orders": "Mes achats",
+      "planning": "Mon planning ({count})"
+    },
+    "summary": {
+      "tickets": "Billet | Billets",
+      "viewTickets": "Consulter mes billets →",
+      "meals": "Réservation de repas | Réservations de repas",
+      "viewMeals": "Voir mes repas →",
+      "merch": "Commande merch | Commandes merch",
+      "viewOrders": "Voir mes achats →",
+      "performances": "Concert planifié | Concerts planifiés",
+      "viewPlanning": "Voir mon planning →"
+    },
+    "ticketsSection": {
+      "eyebrow": "BILLETTERIE",
+      "title": "Mes billets",
+      "viewLink": "Voir mes billets et QR codes ↗",
+      "empty": "Vous n'avez pas encore de billet associé à votre compte.",
+      "meta": "Commande {orderNumber} · {code}"
+    },
+    "ordersSection": {
+      "mealsEyebrow": "RESTAURATION",
+      "mealsTitle": "Mes repas réservés",
+      "pickupsLink": "Détails des retraits ↗",
+      "mealsEmpty": "Aucune réservation de repas pour le moment.",
+      "mealMeta": "{provider} · {status}",
+      "merchEyebrow": "BOUTIQUE OFFICIELLE",
+      "merchTitle": "Mes commandes merch",
+      "merchEmpty": "Aucune commande de merchandising pour le moment.",
+      "merchMeta": "Commande {orderId} · {status}",
+      "sizeSuffix": " · Taille {size}",
+      "colorSuffix": " · {color}"
+    },
+    "planningSection": {
+      "eyebrow": "PROGRAMMATION",
+      "title": "Mon planning personnel",
+      "empty": "Vous n'avez encore ajouté aucun concert à votre planning."
+    }
+  },
   "contact": {
     "mailPlaceHolder": "prenom.nom{'@'}exemple.com",
     "heroEyebrow": "ÉDITION 2027 · LA JAVA",
